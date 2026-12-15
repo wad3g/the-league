@@ -50,3 +50,9 @@ SELECT season, team FROM aliases WHERE alias_status='unconfirmed' ORDER BY seaso
 ~~~
 
 The export contains league display names and historical team names. Keep it within the intended audience. No account credentials, email list or Yahoo profile links are required for analysis.
+
+## Dashboard calculations
+
+Team profiles group exact historical team names by manager ID and list the seasons for each spelling. Alias evidence stays in the private export. The dashboard sorts seeds by regular win rate and points for. Championship games pair first and second, placement games pair third and fourth or fifth and sixth. Only elimination games and finals count on the title path. Playoff runs require consecutive years. Droughts count seasons played, excluding open seasons for title droughts.
+
+The scoring index averages each eligible season's points per game divided by that year's league average. A value of 1.000 means league average. Expected wins use games / (1 + (PA / PF)^2.37). Regular wins plus half of ties less this estimate give the displayed luck statistic. League parity uses the population standard deviation of win rates. The rating weights excess titles at 40%, excess playoff trips at 30% and win rate above 0.500 at 30%. Expected titles sum 1 / teams and expected trips sum spots / teams over years played. Missing move counts stay blank.

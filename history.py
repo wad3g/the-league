@@ -73,7 +73,7 @@ def read_history():
     archive=[]
     for y,r in sorted(years.items()):
         year=int(y)
-        done=year<2026
+        done=r.get('finish','ACTIVE').upper() not in ('ACTIVE','IN PROGRESS','')
         entries={}
         for i,row in enumerate(r['rows'],1):
             key,name,place,record,pf,pa=row[:6]
@@ -85,6 +85,7 @@ def read_history():
             if label=='Ky' or name=='Cum-Town Ass Pound':status='Yahoo profile match'
             if norm(name) in ('drock','gunit','hippiekillers','headbusters','heahbustas','theboytoyoftroy','teamramrod','demgulas','dacookies','dakillaz','roaches'):status='owner confirmation'
             if (y,name) in overrides:status='owner confirmation'
+            if '@' in label or not norm(label):raise ValueError('Expected a public manager name')
             entries[y+'-'+key]=dict(alias_status=status,id='history-'+stable_ids.get(label,norm(label)),name=name,manager=label,rank=i if done else None,playoff=place.startswith('*'),record=list(map(int,record.split('-'))),pf=float(pf.replace(',','')),pa=float(pa.replace(',','')),moves=int(row[-1]) if row[-1].isdigit() else None)
         assert len(set(t['id'] for t in entries.values()))==len(entries)
         assert sum(t['record'][0] - t['record'][1] for t in entries.values())==0
@@ -104,7 +105,7 @@ def read_history():
             games.extend(br)
         if source.get('games'):
             games.extend(regular(y,source['games'],entries))
-        if year==2026: regular(y,[[g[0],int(g[2].split('-')[1]),int(g[3].split('-')[1]),g[4],g[5]] for g in games],entries)
+        if year==2026: regular(y,[[g[0],int(g[2].split('-')[1]),int(g[3].split('-')[1]),g[4],g[5]] for g in games if g[1]=='Regular'],entries)
         archive.append(dict(year=year,name=r['league'],teams=entries,games=games,done=done,history=True))
     archive[0]['titles_only']=[[2003,'Outkast Allstarz','Owner confirmation']]
     from collections import Counter

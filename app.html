@@ -23,6 +23,7 @@
 @media(max-width:560px){.series .split,.series-head .split-label{display:none}.series summary,.series-head{grid-template-columns:20px 1fr 88px;padding:12px;gap:6px}.series summary{font-size:14px}.series small{font-size:10px}.filters #a{flex-basis:100%}}
 #board tbody tr{cursor:pointer}#board .brief{opacity:.67}.teamBanner{padding:clamp(22px,4vw,38px);margin:22px 0;border-radius:18px;background:#103731;color:#f4f8ef}.teamBanner .eyebrow{color:#b8ee78}.teamBanner h1{overflow-wrap:anywhere}.titleYears{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.titleYears a,.titleYears span{font:700 14px ui-monospace,monospace;color:#ffdf98;background:#294d40;border:1px solid #527057;padding:6px 11px;border-radius:7px}.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(318px,100%),1fr));gap:14px;margin:16px 0}.fact{display:flex;justify-content:space-between;gap:9px;border-top:1px solid #e7ece7;padding:9px 0;font-size:14px;font-variant-numeric:tabular-nums}.fact strong{text-align:right}.finishPanel{overflow:hidden}.finishPanel .line h2{margin:0}.finishChart{display:flex;overflow-x:auto;background:repeating-linear-gradient(0deg,transparent,transparent 27px,#e5ebe5 27px,#e5ebe5 28px);padding:4px 0}.finishCol{position:relative;flex:1;max-width:68px;min-width:34px;text-align:center;height:186px}.finishCol b{position:absolute;left:50%;transform:translateX(-50%);width:26px;height:26px;font-size:13px;line-height:26px;border-radius:50%;background:#edf0ed;color:#455854}.finishCol:hover{background:#f0f8e8}.finishCol small{position:absolute;bottom:0;left:0;width:100%}.finishCol .podot{background:#14634f;color:white}.finishCol .champdot{background:#f4c459;color:#533900}.profile-grid h2{font-size:20px}
 .aliasList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(222px,100%),1fr));gap:8px}.aliasList a{padding:11px 15px;background:#fff;border-radius:10px;border:1px solid #dde2d9;overflow-wrap:anywhere}.aliasList a:hover{background:#eef7e8}.aliasList small{display:block;margin-top:3px;letter-spacing:0}.aliasBlock{margin:20px 0}
+.plot{overflow:auto}.plot svg{min-width:620px;width:100%;display:block}.plot text{font:13px ui-monospace,monospace;fill:#466358}.teamBanner a{color:#ddf7b4}.teamBanner .titleYears a{color:#ffdf98}.teamBanner h2{margin:6px 0 10px;font-size:clamp(25px,4vw,42px)}.profile-grid>div{min-width:0}
 </style>
 <header><div class="wrap"><div class="line"><a class="brand" href="#">The League</a><span id="badge"></span><a href="#data">Data &amp; exports ↗</a></div><nav id="nav"></nav></div></header>
 <main class="wrap" id="main"></main>
@@ -116,7 +117,7 @@ function teamCoverage(id){
  const count=results.filter(r=>r.id===id&&r.phase==='Regular').length;
  return '<p class="coverage"><b>'+esc(people[id])+' · '+count+' of '+total+' regular-season games</b> · '+
  (count<total?'Partial schedule. Rankings can change as games are added. ':total?'Regular schedule complete. ':'No eligible regular games. ')+
- 'Consolation coverage is partial. 2005 is excluded. <a href="#data">View coverage ↗</a></p>'
+ 'Championship brackets cover 2004 and 2006–'+Math.max(...years.filter(y=>formats[y].done))+'. Consolation coverage is partial. 2005 is excluded. <a href="#data">View coverage ↗</a></p>'
 }
 function compare(a,b){
  if(!activeIds.has(a)){
@@ -155,6 +156,7 @@ function compare(a,b){
  $('phase').onchange=$('limit').onchange=update;update()
 }
 function season(y){
+ if(historic)return archiveSeason(y);
  const s=db.seasons.find(s=>s.season===y), entries=db.teams.filter(t=>t.season===y).sort((a,b)=>a.finish-b.finish),g=results.filter(r=>r.y===y);
  $('main').innerHTML=title(s.league,String(y)+' season',historic&&y===2005?'2005 counts for participation, playoff trips and finishes only. Games and points are excluded from career records.':s.finished?'Final standings · Select a team for its manager history.':'Regular-season order · Final places pending.')+select('year','Season',years.map(y=>[y,y]),y)+table(teamOnly?'Team|Seed|Playoffs|Regular|PF|PA':'Team|Manager|Finish|Playoffs|Regular|PF|PA',entries.map((t,i)=>{const c=historic?totalsFor([t],true):stat(g.filter(r=>r.id===t.manager_id&&r.phase==='Regular'));return [link(t.manager_id,t.team),...(teamOnly?[i+1]:[link(t.manager_id),t.finish??'—']),t.playoffs?'Yes':(historic||teamOnly||t.finish)?'No':'Pending',c.record,fmt(c.pf),fmt(c.pa)]}))+'<h2>Weekly scores</h2>'+select('week','Week',[['all','Every week'],...[...new Set(g.map(r=>r.w))].map(w=>[w,'Week '+w])],'all')+'<div id="weeks"></div>';
  $('year').onchange=()=>location.hash='season/'+$('year').value;
@@ -162,11 +164,11 @@ function season(y){
  $('week').onchange=update;update()
 }
 function officialRecords(){
- const pool=ids.map(id=>{const c=career(id,results,db.teams);return {...c,...totalsFor(c.ts),trips:c.ts.filter(t=>t.playoffs).length,podium:sum(c.pod,x=>x)}});
+ const pool=profiles.map(c=>({...c,trips:c.berths}));
  const seasons=db.teams.filter(t=>t.season!==2005).map(t=>({team:t,...totalsFor([t])}));
- const marks=[['Championships','titles'],['Podiums','podium'],['Playoff trips','trips'],['Regular wins','w'],['Regular losses','l'],['Regular points','pf'],['Points against','pa']];
- return '<h2>Career leaders</h2>'+table('Record|Mark|Manager',marks.flatMap(([label,key])=>pool.filter(c=>c[key]===Math.max(...pool.map(x=>x[key]))).map(c=>[label,['pf','pa'].includes(key)?fmt(c[key]):c[key],link(c.id)])))+
- '<h2>Top regular seasons</h2>'+table('Team|Manager|Year|Points|W–L–T|PF / game',seasons.sort(by(c=>c.pf)).slice(0,12).map(c=>[link(c.team.manager_id,c.team.team),link(c.team.manager_id),seasonLink(c.team.season),fmt(c.pf),c.record,fmt(c.avg)]))+
+ const marks=[['Championships','titles'],['Podiums','podium'],['Playoff trips','trips'],['Regular wins','w'],['Regular losses','l'],['Playoff streak','bestRun'],['Last places','lastPlaces'],['Regular points','pf'],['Points against','pa']];
+ return '<h2>Career leaders</h2>'+table('Record|Mark|Manager|Era index',marks.flatMap(([label,key])=>pool.filter(c=>c[key]===Math.max(...pool.map(x=>x[key]))).map(c=>[label,['pf','pa'].includes(key)?fmt(c[key]):c[key],link(c.id),eraLabel(c.era)])))+
+ '<h2>Top regular seasons</h2>'+table('Team|Manager|Year|Points|W–L–T|PF / game|Era index',seasons.sort(by(c=>c.avg)).slice(0,12).map(c=>[link(c.team.manager_id,c.team.team),link(c.team.manager_id),seasonLink(c.team.season),fmt(c.pf),c.record,fmt(c.avg),eraLabel(c.avg/formats[c.team.season].avg)]))+
  '<p>Game filters apply only to single games. Season and career records use full standings. 2003 contributes a title only. 2005 counts for seasons, playoff trips and finishes, with no games or points in all-time records.</p>'
 }
 function records(){
@@ -183,15 +185,15 @@ function records(){
   return [name,fmt(margin?r.pf-r.pa:r.pf),link(r.id),fmt(r.pf)+' – '+fmt(r.pa),link(r.opp),when(r),r.phase]
  }).filter(Boolean):[];
  const labels='Record|Mark|Manager|Score|Opponent|When|Stage';
- $('marks').innerHTML=(sourceRows.length?'<h2>Yahoo record book · 2011–2026</h2><p>Checked against Yahoo’s Head-to-Head and Team Points records. Earlier seasons can change the leaders below.</p>'+table(labels,sourceRows):'')+
- '<h2>Single games · '+(historic?'archive since 2004':'imported results')+'</h2>'+(historic?'<p>These marks use the available box scores. The game type filter applies to this table. Missing games can change the leaders.</p>':'')+table(teamOnly?'Record|Mark|Team|Score|Opponent|When|Stage':'Record|Mark|Manager|Score|Opponent|When|Stage',scores.flatMap(([name,rows,f])=>{const best=high(rows,f);return rows.filter(r=>f(r)===f(best)).map(r=>[name,fmt(Math.abs(f(r))),link(r.id),fmt(r.pf)+' – '+fmt(r.pa),link(r.opp),when(r),r.phase])}))+
- (historic?officialRecords():((teamOnly?'<h2>Season leaders</h2>':'<h2>Career leaders</h2>')+table(teamOnly?'Record|Mark|Team':'Record|Mark|Manager', [['Championships','titles'],['Playoff appearances','po'],['Wins','w'],['Longest win streak','best'],['Longest losing streak','worst'],['Points scored','pf'],['Points allowed','pa']].flatMap(([label,k])=>{const pool=['titles','po'].includes(k)?ids.map(id=>career(id,results,db.teams)):cs;return pool.filter(c=>c[k]===high(pool,c=>c[k])[k]&&c[k]>0).map(c=>[label,['pf','pa'].includes(k)?fmt(c[k]):c[k],link(c.id)])}))+
+ $('marks').innerHTML=(sourceRows.length?'<h2>Yahoo record book · 2011–'+years[0]+'</h2><p>Checked against Yahoo’s Head-to-Head and Team Points records. Earlier seasons can change the leaders below.</p>'+table(labels,sourceRows):'')+
+ '<h2>Single games · '+(historic?'archive since '+years.at(-1):'imported results')+'</h2>'+(historic?'<p>These marks use the available box scores. The game type filter applies to this table. Missing games can change the leaders.</p>':'')+table(teamOnly?'Record|Mark|Team|Score|Opponent|When|Stage':'Record|Mark|Manager|Score|Opponent|When|Stage',scores.flatMap(([name,rows,f])=>{const best=high(rows,f);return rows.filter(r=>f(r)===f(best)).map(r=>[name,fmt(Math.abs(f(r))),link(r.id),fmt(r.pf)+' – '+fmt(r.pa),link(r.opp),when(r),historic?roundOf(r):r.phase])}))+
+ (historic?seasonBook()+officialRecords():((teamOnly?'<h2>Season leaders</h2>':'<h2>Career leaders</h2>')+table(teamOnly?'Record|Mark|Team':'Record|Mark|Manager', [['Championships','titles'],['Playoff appearances','po'],['Wins','w'],['Longest win streak','best'],['Longest losing streak','worst'],['Points scored','pf'],['Points allowed','pa']].flatMap(([label,k])=>{const pool=['titles','po'].includes(k)?ids.map(id=>career(id,results,db.teams)):cs;return pool.filter(c=>c[k]===high(pool,c=>c[k])[k]&&c[k]>0).map(c=>[label,['pf','pa'].includes(k)?fmt(c[k]):c[k],link(c.id)])}))+
  (teamOnly?'':'<h2>Top scoring seasons</h2>'+table('Team|Manager|Year|Points|Games|PF / game',db.teams.map(t=>({t,...stat(g.filter(r=>r.t===t))})).filter(c=>c.n).sort(by(c=>c.pf)).slice(0,10).map(c=>[link(c.t.manager_id,c.t.team),link(c.t.manager_id),seasonLink(c.t.season),fmt(c.pf),c.n,fmt(c.avg)])))+'<p>Streaks span seasons within the selected game type. Ties break streaks. Medals and playoff appearances always cover all finished seasons.</p>'))
  }
  $('phase').onchange=update;update()
 }
 function data(){
- $('main').innerHTML=title('Research desk','Data & exports',db.meta.source+(teamOnly?' · Team names only. Manager identities are unconfirmed.':'')+' · Built '+db.meta.built_utc.slice(0,10))+'<div class="filters"><button id="json">Save full JSON</button><a href="league-data.zip" download>Download agent package ↓</a></div><p>The ZIP includes SQLite, CSV tables and alias mappings, JSON, schema, checksums and an analysis guide. For a standalone HTML preview, use Save full JSON or the separate ZIP.</p><h2>Season coverage</h2>'+table('Year|League|Teams|Games|Status',db.seasons.slice().reverse().map(s=>[seasonLink(s.season),esc(s.league),db.teams.filter(t=>t.season===s.season).length,games.filter(g=>g.season===s.season).length,s.finished?'Final':'Open']))+(historic?'<h2>Game log detail</h2>'+table('Year|Regular|Playoffs|Consolation',cov.slice().reverse().map(c=>[seasonLink(c.season),c.regular+' / '+c.expected_regular,c.playoffs,c.consolation])):'')+'<h2>Checks</h2><p>'+esc(db.meta.warnings.join(' • ')||'No discrepancies flagged by the import checks. Coverage is limited to the seasons shown.')+'</p><details open><summary>Counting rules</summary>Records count completed games. Ties count half toward win percentage. Playoff trips include 2026 clinches. 2003 is title only. 2005 counts for participation, finishes and playoff trips only. Consolation is separate. Points are raw, without scoring-era adjustments.</details>';
+ $('main').innerHTML=title('Research desk','Data & exports',db.meta.source+(teamOnly?' · Team names only. Manager identities are unconfirmed.':'')+' · Built '+db.meta.built_utc.slice(0,10))+'<div class="filters"><button id="json">Save full JSON</button><a href="league-data.zip" download>Download agent package ↓</a></div><p>The ZIP includes SQLite, CSV tables and alias mappings, JSON, schema, checksums and an analysis guide. For a standalone HTML preview, use Save full JSON or the separate ZIP.</p><h2>Season coverage</h2>'+table('Year|League|Teams|Games|Status',db.seasons.slice().reverse().map(s=>[seasonLink(s.season),esc(s.league),db.teams.filter(t=>t.season===s.season).length,games.filter(g=>g.season===s.season).length,s.finished?'Final':'In progress']))+(historic?'<h2>Game log detail</h2>'+table('Year|Regular|Playoffs|Consolation',cov.slice().reverse().map(c=>[seasonLink(c.season),c.regular+' / '+c.expected_regular,c.playoffs,c.consolation])):'')+'<h2>Checks</h2><p>'+esc(db.meta.warnings.join(' • ')||'No discrepancies flagged by the import checks. Coverage is limited to the seasons shown.')+'</p><details open><summary>Counting rules</summary>Records count completed games. Ties count half toward win percentage. Playoff trips include current clinches. 2003 is title only. 2005 counts for participation, finishes and playoff trips only. Consolation is separate. Points are raw, without scoring-era adjustments.</details>';
  $('json').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download=db.meta.sample?'sample.json':'league.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 }
 const historic=!!db.meta.history;
@@ -202,7 +204,7 @@ function totalsFor(ts,include2005=false){
  return {w,l,t,n,record:n?[w,l,t].join('–'):'—',pf,pa,avg:n?pf/n:0,rate:n?(w+t/2)/n:-1,pct:pct(w+t/2,n)}
 }
 const cov=db.meta.coverage||[];
-const covered=()=>historic?'<p class="coverage"><a href="#data">Game log coverage ↗</a> &nbsp; '+sum(cov,c=>c.regular)+' / '+sum(cov,c=>c.expected_regular)+' regular games · '+sum(cov,c=>c.playoffs)+' championship bracket · '+sum(cov,c=>c.consolation)+' consolation. Head-to-head and single-game records use imported games only.</p>':'';
+const covered=()=>historic?'<p class="coverage"><a href="#data">Game log coverage ↗</a> &nbsp; '+sum(cov,c=>c.regular)+' / '+sum(cov,c=>c.expected_regular)+' regular games · '+sum(cov,c=>c.playoffs)+' championship bracket · '+sum(cov,c=>c.consolation)+' consolation. Complete regular seasons: '+yearRanges(cov.filter(c=>c.regular===c.expected_regular).map(c=>c.season))+'. Head-to-head and single-game records use imported games only.</p>':'';
 function yearRanges(ys){
  const runs=[];
  for(const y of ys.slice().sort((a,b)=>a-b)){
@@ -215,12 +217,13 @@ function yearRanges(ys){
 function render(){
  let [view,a,b]=location.hash.slice(1).split('/');if(!view||view==='dashboard')view='home';
  $('badge').innerHTML=db.meta.sample?'<span class="pill">Sample data · Fictional</span>':db.meta.warnings.length?'<a class="pill" href="#data">Check coverage</a>':'H2H FOOTBALL';
- $('nav').innerHTML=[...(historic?[['home','All-time'],['champs','Champions']]:[['home',teamOnly?'Standings':'All-time']]),['records','Record book'],['compare','Rivalries'],['season',teamOnly?'Scores':'Seasons']].map(([k,v])=>'<a href="#'+k+'" class="'+((view||'home')===k?'on':'')+'">'+v+'</a>').join('');
+ $('nav').innerHTML=[...(historic?[['home','All-time'],['champs','Champions'],['trends','Trends']]:[['home',teamOnly?'Standings':'All-time']]),['records','Record book'],['compare','Rivalries'],['season',teamOnly?'Scores':'Seasons']].map(([k,v])=>'<a href="#'+k+'" class="'+((view||'home')===k?'on':'')+'">'+v+'</a>').join('');
  if(view==='home')home();
  else if(['manager','team'].includes(view)&&ids.includes(a))manager(a);
  else if(view==='compare')compare(a,b);
  else if(view==='season')season(years.includes(+a)?+a:years[0]);
  else if(view==='champs'&&historic)champs();
+ else if(view==='trends'&&historic)trends();
  else if(view==='records')records();
  else if(view==='data')data();
  else home();

@@ -33,6 +33,11 @@ def prepare(dest):
         raise ValueError('Review the historical build before publishing.')
     if '@' in payload or 'profiles.sports.yahoo' in payload:
         raise ValueError('Check the data for contact information.')
+    # The public UI uses original names and stable IDs. Keep review evidence local.
+    archive.pop('aliases', None)
+    for t in archive.get('standings', []):
+        t.pop('alias_status', None)
+    html = html.replace(payload, json.dumps(archive,ensure_ascii=False,allow_nan=False).replace('<',r'\u003c'),1)
     # The full research package and download controls stay on Tailscale.
     if 'id="json"' in html:
         start = html.index('<div class="filters"><button id="json">')
