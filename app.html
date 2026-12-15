@@ -21,6 +21,8 @@
 .series{padding:0;margin:8px 0}.series summary,.series-head{display:grid;grid-template-columns:30px minmax(160px,1.25fr) minmax(110px,1fr) 115px 195px;align-items:center;gap:18px;padding:14px 20px;font-variant-numeric:tabular-nums}.series summary:hover,.series[open] summary{background:#eef7e8}.series summary::-webkit-details-marker{display:none}.series small{display:block;letter-spacing:.2px;font-size:11px}.series-head{padding-block:4px;font:700 11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px;color:#526764}.series p{margin:14px 20px}.series .scroll{border:0}.ordinal{font:700 14px ui-monospace,monospace;color:#587069}.right{text-align:right}.split{height:9px;border-radius:5px;overflow:hidden;background:#efded4}.split i{display:block;height:100%;background:#237560}.series .right small:after{content:'  +';color:#086754}.series[open] .right small:after{content:'  −'}.series .last small:after{content:''!important}
 @media(max-width:850px){.series .last,.series-head .last{display:none}.series summary,.series-head{grid-template-columns:24px 1.3fr 1fr 100px;gap:8px}}
 @media(max-width:560px){.series .split,.series-head .split-label{display:none}.series summary,.series-head{grid-template-columns:20px 1fr 88px;padding:12px;gap:6px}.series summary{font-size:14px}.series small{font-size:10px}.filters #a{flex-basis:100%}}
+#board tbody tr{cursor:pointer}#board .brief{opacity:.67}.teamBanner{padding:clamp(22px,4vw,38px);margin:22px 0;border-radius:18px;background:#103731;color:#f4f8ef}.teamBanner .eyebrow{color:#b8ee78}.teamBanner h1{overflow-wrap:anywhere}.titleYears{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.titleYears a,.titleYears span{font:700 14px ui-monospace,monospace;color:#ffdf98;background:#294d40;border:1px solid #527057;padding:6px 11px;border-radius:7px}.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(318px,100%),1fr));gap:14px;margin:16px 0}.fact{display:flex;justify-content:space-between;gap:9px;border-top:1px solid #e7ece7;padding:9px 0;font-size:14px;font-variant-numeric:tabular-nums}.fact strong{text-align:right}.finishPanel{overflow:hidden}.finishPanel .line h2{margin:0}.finishChart{display:flex;overflow-x:auto;background:repeating-linear-gradient(0deg,transparent,transparent 27px,#e5ebe5 27px,#e5ebe5 28px);padding:4px 0}.finishCol{position:relative;flex:1;max-width:68px;min-width:34px;text-align:center;height:186px}.finishCol b{position:absolute;left:50%;transform:translateX(-50%);width:26px;height:26px;font-size:13px;line-height:26px;border-radius:50%;background:#edf0ed;color:#455854}.finishCol:hover{background:#f0f8e8}.finishCol small{position:absolute;bottom:0;left:0;width:100%}.finishCol .podot{background:#14634f;color:white}.finishCol .champdot{background:#f4c459;color:#533900}.profile-grid h2{font-size:20px}
+.aliasList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(222px,100%),1fr));gap:8px}.aliasList a{padding:11px 15px;background:#fff;border-radius:10px;border:1px solid #dde2d9;overflow-wrap:anywhere}.aliasList a:hover{background:#eef7e8}.aliasList small{display:block;margin-top:3px;letter-spacing:0}.aliasBlock{margin:20px 0}
 </style>
 <header><div class="wrap"><div class="line"><a class="brand" href="#">The League</a><span id="badge"></span><a href="#data">Data &amp; exports ↗</a></div><nav id="nav"></nav></div></header>
 <main class="wrap" id="main"></main>
@@ -28,7 +30,7 @@
 const db=/*DATA*/, $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const teamOnly=!!db.meta.team_only;
 const people=Object.fromEntries(db.managers.map(m=>[m.manager_id,m.manager])), ids=Object.keys(people), teams=Object.fromEntries(db.teams.map(t=>[t.team_id,t])), years=db.seasons.map(s=>s.season).reverse();
-const link=(id,label=people[id])=>'<a href="#manager/'+id+'">'+esc(label)+'</a>', seasonLink=y=>'<a href="#season/'+y+'">'+y+'</a>';
+const link=(id,label=people[id])=>'<a href="#team/'+id+'">'+esc(label)+'</a>', seasonLink=y=>'<a href="#season/'+y+'">'+y+'</a>';
 const fmt=x=>Number(x).toFixed(2),pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—',sum=(a,f)=>a.reduce((v,r)=>v+f(r),0), by=f=>(a,b)=>f(b)-f(a);
 const games=db.games.slice().sort((a,b)=>a.season-b.season||a.week-b.week);
 const results=games.flatMap(g=>[0,1].map(side=>{
@@ -62,7 +64,7 @@ function leader(entries,rows,sort='titles'){
  return table('Manager|Years|1st|2nd|3rd|Playoffs|PO %|W–L–T|Win %|PF / game|Points for|Against|Win streak',list.map(c=>[link(c.id),c.nSeasons,'<span class="winner">'+c.titles+'</span>',c.pod[1],c.pod[2],c.po+'/'+c.finals.length,pct(c.po,c.finals.length),c.record,c.pct,c.n?fmt(c.avg):'—',fmt(c.pf),fmt(c.pa),c.best]))
 }
 function log(rows,who=false){
- return table('Season|Week|Stage|'+(who?'Team|':'')+'Opponent|Score|Result|Margin',rows.slice().reverse().map(r=>[seasonLink(r.y),r.w,r.phase,...(who?[link(r.id,r.t.team)]:[]),link(r.opp,r.o.team)+(teamOnly?'':'<small>'+esc(people[r.opp])+'</small>'),fmt(r.pf)+' – '+fmt(r.pa),'<span class="'+({W:'win',L:'loss',T:'tie'})[r.r]+'">'+r.r+'</span>',fmt(r.pf-r.pa)]))
+ return table('Season|Week|Stage|'+(who?'Team|':'')+'Opponent|Score|Result|Margin',rows.slice().reverse().map(r=>[seasonLink(r.y),r.w,historic?roundOf(r):r.phase,...(who?[link(r.id,r.t.team)]:[]),link(r.opp,r.o.team)+(teamOnly?'':'<small>'+esc(people[r.opp])+'</small>'),fmt(r.pf)+' – '+fmt(r.pa),'<span class="'+({W:'win',L:'loss',T:'tie'})[r.r]+'">'+r.r+'</span>',fmt(r.pf-r.pa)]))
 }
 function high(rows,f){return rows.slice().sort(by(f))[0]}
 const when=r=>seasonLink(r.y)+' · W'+r.w;
@@ -209,44 +211,13 @@ function yearRanges(ys){
  }
  return runs.map(([a,b])=>a===b?a:a+'–'+b).join(', ')
 }
-function archiveHome(){
- const list=ids.map(id=>{let c=career(id,results,db.teams);return {...c,...totalsFor(c.ts),berths:c.ts.filter(t=>t.playoffs).length}});
- $('main').innerHTML=title('H2H fantasy football   /   2004 – 2026','The League record book',years.length+' seasons · '+db.teams.length+' team entries · '+(sum(list,c=>c.n)/2).toLocaleString('en-US')+' regular games across '+cov.length+' eligible seasons. 2005 counts for service, playoff appearances and finishes only.')+
- '<div class="line"><h2>All-time standings</h2><a href="#champs">Champions by season ↗</a></div><div class="filters">'+select('sort','Sort records',[['titles','Championships'],['w','Wins'],['rate','Win percentage'],['berths','Playoff trips'],['avg','Points per game'],['pf','Points scored'],['nSeasons','Seasons']],'titles')+'<input type="search" id="query" placeholder="Find manager or alias" aria-label="Find manager or alias"></div><div id="board"></div><p>Playoff trips include 2026 clinches. Finishes count completed seasons only. Choose a manager to see each team name, season and opponent.</p>'+covered();
- function update(){
-  const q=$('query').value.toLowerCase(),k=$('sort').value||'titles';
-  const matches=list.filter(c=>c.ts.some(t=>(people[c.id]+' '+t.team).toLowerCase().includes(q))).sort((a,b)=>b[k]-a[k]||b.w-a.w||b.pf-a.pf);
-  $('board').innerHTML=table('Manager|Years|1st|2nd|3rd|Playoffs|PO %|W–L–T|Win %|PF / game|Points for|Against',matches.map(c=>[link(c.id)+'<small>'+yearRanges(c.ts.map(t=>t.season))+'</small>',c.nSeasons,'<span class="winner">'+c.titles+'</span>',c.pod[1],c.pod[2],c.berths+'/'+c.nSeasons,pct(c.berths,c.nSeasons),c.record,c.pct,c.n?fmt(c.avg):'—',c.n?fmt(c.pf):'—',c.n?fmt(c.pa):'—']))
- }
- $('sort').onchange=$('query').oninput=update;update()
-}
-function champs(){
- $('main').innerHTML=title('2003 – 2026','Champions by season','2003 was confirmed by Wade. The 18-team 2005 season counts for finishes, playoff trips and service only.')+
- table('Year|League|Champion|Runner-up|Third place|Teams|Playoffs',[...years,...db.titles_only.map(t=>t.season)].sort((a,b)=>b-a).map(y=>{
- const extra=db.titles_only.find(t=>t.season===y);if(extra)return [y,y===2005?'Where da killaz hang':'Owner confirmation',link(extra.manager_id)+'<small>Title only</small>','—','—','—','—'];
- const e=db.teams.filter(t=>t.season===y);
- return [seasonLink(y),esc(db.seasons.find(s=>s.season===y).league),...[1,2,3].map(n=>{const t=e.find(t=>t.finish===n);return t?link(t.manager_id)+'<small>'+esc(t.team)+'</small>':'Pending'}),e.length,e.filter(t=>t.playoffs).length]
- }))
-}
-function historyRecord(id){
- const c=career(id,results,db.teams),s=totalsFor(c.ts),po=c.ts.filter(t=>t.playoffs).length;
- $('main').innerHTML=title('Manager profile · '+c.nSeasons+' seasons',people[id],'Career totals exclude 2005 games and points. Season rows show original Yahoo standings.')+
- cards([['Regular W–L–T',s.record,s.pct+' wins'],['1st / 2nd / 3rd',c.pod.join(' / '),'Final finishes'],['Playoff trips',po+' / '+c.nSeasons,pct(po,c.nSeasons)+' including clinches'],['Points scored',s.n?fmt(s.pf):'—',s.n?fmt(s.avg)+' per game':'2005 excluded']])+
- '<p><strong>Active seasons</strong> '+yearRanges(c.ts.map(t=>t.season))+' &nbsp; · &nbsp; <strong>Championships</strong> '+(db.champions.filter(t=>t.manager_id===id).sort((a,b)=>a.season-b.season).map(t=>t.season===2003?t.season+' (title only)':seasonLink(t.season)).join(', ')||'None')+'</p><h2>Team history</h2>'+table('Team|Season|Finish|Playoffs|Regular|PF|PA|PF / game|Moves',c.ts.slice().reverse().map(t=>{const z=totalsFor([t],true);return [link(id,t.team),seasonLink(t.season),t.finish??'Open',t.playoffs?'Yes':'No',z.record,fmt(z.pf),fmt(z.pa),fmt(z.avg),official[t.team_id].moves??'—']}))+
- '<h2>Opponent records</h2>'+teamCoverage(id)+phaseSelect('All games')+'<div id="rivals"></div><h2>Game log</h2><div id="log"></div>';
- function update(){
- const g=filterPhase(results.filter(r=>r.id===id),$('phase').value);
- $('rivals').innerHTML=table('Opponent|Games|W–L–T|Win %|Points for|Against|Margin',ids.filter(o=>o!==id).map(o=>({o,...stat(g.filter(r=>r.opp===o))})).filter(r=>r.n).sort(by(r=>r.n)).map(r=>[(activeIds.has(id)||activeIds.has(r.o)?'<a href="#compare/'+id+'/'+r.o+'">'+esc(people[r.o])+' ↗</a>':link(r.o)),r.n,r.record,r.pct,fmt(r.pf),fmt(r.pa),fmt(r.pf-r.pa)]));
- $('log').innerHTML=log(g)}
- $('phase').onchange=update;update()
-}
-
+/*HISTORY_UI*/
 function render(){
  let [view,a,b]=location.hash.slice(1).split('/');if(!view||view==='dashboard')view='home';
  $('badge').innerHTML=db.meta.sample?'<span class="pill">Sample data · Fictional</span>':db.meta.warnings.length?'<a class="pill" href="#data">Check coverage</a>':'H2H FOOTBALL';
  $('nav').innerHTML=[...(historic?[['home','All-time'],['champs','Champions']]:[['home',teamOnly?'Standings':'All-time']]),['records','Record book'],['compare','Rivalries'],['season',teamOnly?'Scores':'Seasons']].map(([k,v])=>'<a href="#'+k+'" class="'+((view||'home')===k?'on':'')+'">'+v+'</a>').join('');
  if(view==='home')home();
- else if(view==='manager'&&ids.includes(a))manager(a);
+ else if(['manager','team'].includes(view)&&ids.includes(a))manager(a);
  else if(view==='compare')compare(a,b);
  else if(view==='season')season(years.includes(+a)?+a:years[0]);
  else if(view==='champs'&&historic)champs();

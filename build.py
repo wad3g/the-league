@@ -246,7 +246,7 @@ def build(archive,demo,out):
     files['manifest.json']=json.dumps(meta,indent=2).encode()
     with zipfile.ZipFile(out/'league-data.zip','w',zipfile.ZIP_DEFLATED) as z:
         for name,content in files.items(): z.writestr(name,content)
-    html=(ROOT/'app.html').read_text().replace('/*DATA*/',payload.replace('<',r'\u003c'))
+    html=(ROOT/'app.html').read_text().replace('/*HISTORY_UI*/',(ROOT/'history-ui.js').read_text()).replace('/*DATA*/',payload.replace('<',r'\u003c'))
     (out/'index.html').write_text(html)
     print(out,meta['counts'],warnings)
 

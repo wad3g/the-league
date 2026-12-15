@@ -9,7 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 REPO = 'https://github.com/wad3g/the-league.git'
 SOURCE = (
-    '.gitignore', 'README.md', 'GUIDE.md', 'HANDOFF.md', 'app.html', 'build.py',
+    '.gitignore', 'README.md', 'GUIDE.md', 'HANDOFF.md', 'app.html', 'history-ui.js', 'build.py',
     'history.py', 'snapshot.py', 'serve.py', 'Start-League.command', 'launch.py',
     'yahoo.py', 'login.py', 'callback_tls.py', 'test_book.py', 'test_dashboard.py',
     'test_login.py', 'test_ui.js', 'test_history.js', 'test_snapshot.js',
