@@ -10,9 +10,9 @@ The historical archive uses Yahoo standings from 2004–2026 and a 2003 title su
 
 ## GitHub Pages
 
-The public dashboard and .nojekyll marker are in docs/ on main. Set Pages to deploy from that directory. All names, team labels and scores in the HTML are public when Pages is enabled. Keep the research ZIP, original Yahoo source files and the contact review sheets in private/ on the Mac.
+The public dashboard and .nojekyll marker are in docs/ on main. The site at https://wad3g.github.io/the-league/ deploys from the root of gh-pages. All names, team labels and scores in the HTML are public when Pages is enabled. Keep the research ZIP, original Yahoo source files and the contact review sheets in private/ on the Mac.
 
-To publish the reviewed local public/ build, run `./Publish-League.command` on the Mac with GitHub push access. It removes download controls, validates the dashboard, stages the listed source files plus the Pages assets in a fresh clone, and pushes a normal commit to main. Review changes on GitHub first if another contributor has edited these files. The local launcher uses public/ and private/ on the original Mac. In a fresh clone you can preview the static app by opening docs/index.html or running `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`.
+To publish the reviewed local public/ build, run `./Publish-League.command` on the Mac with GitHub push access. It removes download controls, validates the dashboard, stages the listed source files plus the Pages assets in a fresh clone, and pushes normal commits to main and gh-pages when changes exist. Only index.html and .nojekyll go to the Pages branch. Review changes on GitHub first if another contributor has edited these files. The local launcher uses public/ and private/ on the original Mac. In a fresh clone you can preview the static app by opening docs/index.html or running `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`.
 
 ## Historical rebuild
 

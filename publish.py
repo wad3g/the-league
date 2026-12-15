@@ -88,7 +88,28 @@ def push():
             git('commit', '-m', 'Publish reviewed league archive and dashboard')
             git('push', 'origin', 'HEAD:main')
         print('GitHub main', git('rev-parse', 'HEAD'))
-        print('Pages publishing source is main /docs. Check https://github.com/wad3g/the-league/settings/pages')
+        # Publish only the two static assets. Reuse an existing Pages history.
+        pages = Path(tmp) / 'pages'
+        if subprocess.run(['git', 'ls-remote', '--exit-code', '--heads', REPO,
+                           'refs/heads/gh-pages'], stdout=subprocess.DEVNULL).returncode == 2:
+            pages.mkdir()
+            subprocess.run(['git', 'init', '-b', 'gh-pages', str(pages)], check=True)
+            subprocess.run(['git', '-C', str(pages), 'remote', 'add', 'origin', REPO], check=True)
+        else:
+            subprocess.run(['git', 'clone', '--single-branch', '--branch', 'gh-pages',
+                            REPO, str(pages)], check=True)
+        checkout = pages
+        assets = ['.nojekyll', 'index.html']
+        if any(p.is_symlink() or p.name not in assets + ['.git'] for p in pages.iterdir()):
+            raise ValueError('Unexpected files in gh-pages. Review before deploying.')
+        for name in assets:
+            shutil.copy2(staging / 'docs' / name, pages / name)
+        git('add', '--', *assets)
+        if git('status', '--porcelain'):
+            git('commit', '-m', 'Deploy dashboard only')
+            git('push', 'origin', 'HEAD:gh-pages')
+        print('GitHub Pages', git('rev-parse', 'HEAD'))
+        print('https://wad3g.github.io/the-league/')
 
 
 if __name__ == '__main__':
