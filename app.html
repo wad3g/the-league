@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The League • Record Book</title>
+<title>The League Record Book</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#102b29;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#0d312f;color:white;border-bottom:5px solid #b8ee78}.wrap{max-width:1180px;margin:auto;padding:24px clamp(16px,4vw,48px)}.line,nav,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.line{justify-content:space-between}.brand,big{font-weight:900;letter-spacing:-1px;font-size:22px}.brand:before{content:"TL";display:inline-block;background:#bded80;color:#103532;border-radius:8px;padding:3px 9px;margin-right:12px;transform:skew(-9deg);font-style:italic}a{color:#086754;font-weight:650;text-decoration:none}a:hover{text-decoration:underline}header a{color:#e2eddc}nav{gap:5px;margin-top:23px}nav a,select,input,button,.pill{font:inherit;font-weight:600;border-radius:8px;padding:9px 14px}nav a.on{background:#c4f188;color:#103532}select,input,button{background:white;border:1px solid #d2dcd4;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover{background:#e1f2dc}.pill,.eyebrow,th,small{font:700 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px}.pill{background:#ffdd93;color:#542d09}.eyebrow,small{color:#587069}h1,h2,h3,p{margin:0}h1{font-size:clamp(37px,6vw,68px);line-height:1.05;letter-spacing:-.055em;margin:8px 0 15px}h2{margin:30px 0 12px;letter-spacing:-.7px}p{color:#526764;margin:6px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin:20px 0}.card,.scroll,details{background:white;border:1px solid #dde2d9;border-radius:14px;overflow:auto}.card,details{padding:20px}.card strong{display:block;font-size:30px;letter-spacing:-1px;margin:6px 0}.card:first-child{background:#164c40;color:white}.card:first-child :is(a,small){color:#cdf59f}.scroll{margin-top:12px}table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{text-align:right;padding:13px 16px;border-bottom:1px solid #e8ebe4}th{color:#536963;background:#ecf0e8}td:first-child,th:first-child{text-align:left}tbody tr:hover{background:#f3f9ef}tr:last-child td{border:0}td small{display:block;letter-spacing:0;text-transform:none}.winner{color:#956010;font-weight:800}.filters{margin:15px 0}footer{margin-top:32px;border-top:1px solid #ced8d1;padding-top:16px}summary{cursor:pointer;font-weight:700}details{margin-top:15px}.win,.loss,.tie{display:inline-block;padding:2px 9px;font-weight:bold;border-radius:5px;background:#d8f2ce;color:#18502e}.loss{background:#fbe1d9;color:#a63523}.tie{background:#eee;color:#555}.score{font:700 23px ui-monospace,monospace;letter-spacing:-1px}.bar{height:5px;border-radius:8px;background:#e7ebdd;margin-top:5px}.bar i{height:100%;display:block;background:#439169;border-radius:8px}@media(max-width:620px){nav a{padding:7px;font-size:13px}.grid{grid-template-columns:1fr 1fr;gap:8px}.card{padding:13px}.card strong{font-size:23px}.card a{overflow-wrap:anywhere}td,th{padding:11px}.wrap{padding-top:18px}.filters>*{flex:1;min-width:125px}body{font-size:14px}}
 
@@ -24,6 +24,35 @@
 #board tbody tr{cursor:pointer}#board .brief{opacity:.67}.teamBanner{padding:clamp(22px,4vw,38px);margin:22px 0;border-radius:18px;background:#103731;color:#f4f8ef}.teamBanner .eyebrow{color:#b8ee78}.teamBanner h1{overflow-wrap:anywhere}.titleYears{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.titleYears a,.titleYears span{font:700 14px ui-monospace,monospace;color:#ffdf98;background:#294d40;border:1px solid #527057;padding:6px 11px;border-radius:7px}.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(318px,100%),1fr));gap:14px;margin:16px 0}.fact{display:flex;justify-content:space-between;gap:9px;border-top:1px solid #e7ece7;padding:9px 0;font-size:14px;font-variant-numeric:tabular-nums}.fact strong{text-align:right}.finishPanel{overflow:hidden}.finishPanel .line h2{margin:0}.finishChart{display:flex;overflow-x:auto;background:repeating-linear-gradient(0deg,transparent,transparent 27px,#e5ebe5 27px,#e5ebe5 28px);padding:4px 0}.finishCol{position:relative;flex:1;max-width:68px;min-width:34px;text-align:center;height:186px}.finishCol b{position:absolute;left:50%;transform:translateX(-50%);width:26px;height:26px;font-size:13px;line-height:26px;border-radius:50%;background:#edf0ed;color:#455854}.finishCol:hover{background:#f0f8e8}.finishCol small{position:absolute;bottom:0;left:0;width:100%}.finishCol .podot{background:#14634f;color:white}.finishCol .champdot{background:#f4c459;color:#533900}.profile-grid h2{font-size:20px}
 .aliasList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(222px,100%),1fr));gap:8px}.aliasList a{padding:11px 15px;background:#fff;border-radius:10px;border:1px solid #dde2d9;overflow-wrap:anywhere}.aliasList a:hover{background:#eef7e8}.aliasList small{display:block;margin-top:3px;letter-spacing:0}.aliasBlock{margin:20px 0}
 .plot{overflow:auto}.plot svg{min-width:620px;width:100%;display:block}.plot text{font:13px ui-monospace,monospace;fill:#466358}.teamBanner a{color:#ddf7b4}.teamBanner .titleYears a{color:#ffdf98}.teamBanner h2{margin:6px 0 10px;font-size:clamp(25px,4vw,42px)}.profile-grid>div{min-width:0}
+#boardModes{display:inline-flex;max-width:100%;background:#e4eae3;border-radius:10px;padding:4px;gap:2px}
+#boardModes button{font-size:14px;background:transparent;border:0;padding:8px 16px}
+#boardModes button[aria-pressed=true]{background:#124b3f;color:white}
+.boardFilters input{flex:1;min-width:0}.boardFilters select{min-width:0}
+#board{border-radius:14px;border:1px solid #dde2d9;background:white;container-type:inline-size}
+#board>p{padding:20px}#board table{width:100%;table-layout:fixed;font-size:14px}
+#board td,#board th{padding:13px 7px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+#board th[aria-sort]{color:#0e5c49;background:#e1ecde}
+#board td:first-child,#board th:first-child{position:static;width:22%;max-width:none;min-width:0;padding-left:15px}
+#board th:last-child,#board td:last-child{padding-right:14px}
+#board th:first-child{border-radius:13px 0 0}#board th:last-child{border-radius:0 13px 0 0}
+@container(min-width:861px){#board .view0 :is(td,th):nth-child(8){width:14%}
+#board .view0 :is(td,th):nth-child(-n+5):not(:first-child){width:7%}}
+#board td a{font-size:15px}#board td small{font-size:11px;line-height:1.3}
+#board tr:hover td{background:#f1f8ec}
+@container(max-width:860px){
+ #board .boardTable,#board tbody{display:block}
+ #board thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #board tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 14px;gap:8px 6px}
+ #board tbody tr+tr{border-top:1px solid #d7e0d8}
+ #board tbody tr td:nth-child(n){padding:0;width:auto;min-width:0;border:0;background:none;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+ #board tbody tr td:first-child{grid-column:1/-1}
+ #board td:first-child span{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+ #board td small{margin-left:auto}#board td:not(:first-child):before{display:block;content:attr(data-label);color:#587069;font:600 10px/1.6 ui-monospace,monospace;text-transform:uppercase}
+ #board tbody tr td.col-w{letter-spacing:-.5px}
+}
+@container(max-width:385px){#board tbody tr td:nth-child(n){font-size:12px}#board tbody tr{padding:12px 9px;gap:8px 3px}#board td:not(:first-child):before{font-size:9px}}
+@container(max-width:308px){#board tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.boardFilters{display:grid;grid-template-columns:1.2fr 1fr;gap:7px}.boardFilters input{grid-column:1/-1}.boardFilters>*{width:100%;padding:10px 7px}#boardModes{display:flex}#boardModes button{flex:1;padding:8px 5px;font-size:13px}.line .brand{white-space:nowrap}}
 </style>
 <header><div class="wrap"><div class="line"><a class="brand" href="#">The League</a><span id="badge"></span><a href="#data">Data &amp; exports ↗</a></div><nav id="nav"></nav></div></header>
 <main class="wrap" id="main"></main>

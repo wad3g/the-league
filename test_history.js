@@ -101,3 +101,14 @@ for(const c of profiles){
 }
 `)
 console.log('All 10 plan benchmarks and 286 historical names checked')
+run(`
+location.hash='#home';render()
+assert($('main').innerHTML.includes('The League Record Book'))
+for(const [i,label] of ['Playoffs','Podiums','Era index'].entries()){
+ $('mode'+i).onclick()
+ assert($('board').innerHTML.includes(label))
+ assert.equal(($('board').innerHTML.match(/<th scope/g)||[]).length,9)
+}
+$('query').value="Marking W's";$('query').oninput()
+assert($('board').innerHTML.includes('Free W’s'))
+`)

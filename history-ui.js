@@ -56,21 +56,42 @@ const profiles=historic?ids.map(profileStats):[];
 const ratingNote='<details><summary>How the comparisons work</summary><p>1.000× is league-average scoring. Each season’s points per game are divided by that season’s league average, then averaged across eligible years. A playoff berth above expectation compares trips with the sum of playoff spots divided by teams in each year played. Expected titles use one divided by league size.</p><p>Rating = 40% × titles above expected + 30% × playoff trips above expected + 30% × (win rate − 0.500). The 2003 title has no accompanying season. Expected wins use games ÷ (1 + (points against ÷ points for) raised to 2.37). Luck is wins above that estimate. Seeds use regular-season win percentage, then points scored.</p></details>';
 function archiveHome(){
  const active=years[0],lo=years.at(-1);
- $('main').innerHTML=title('H2H fantasy football   /   '+lo+' – '+active,'The League record book',years.length+' seasons · '+db.teams.length+' team entries · '+(sum(profiles,c=>c.n)/2).toLocaleString('en-US')+' regular games across '+cov.length+' eligible seasons. 2005 counts for service, playoff appearances and finishes only.')+
+ $('main').innerHTML=title('H2H fantasy football   /   '+lo+' – '+active,'The League Record Book',years.length+' seasons · '+db.teams.length+' team entries · '+(sum(profiles,c=>c.n)/2).toLocaleString('en-US')+' regular games across '+cov.length+' eligible seasons. 2005 counts for service, playoff appearances and finishes only.')+
  '<div class="line"><h2>All-time standings</h2><a href="#champs">Champions by season ↗</a></div>'+
- '<div class="filters">'+select('sort','Sort records',[['titles','Championships'],['w','Wins'],['rate','Win percentage'],['berths','Playoff trips'],['playoffRate','Playoff rate'],['tripDelta','Trips above expected'],['titleDelta','Titles above expected'],['appearances','Finals'],['podium','Podiums'],['avg','Points per game'],['era','Scoring index'],['diff','Margin per game'],['pf','Points scored'],['nSeasons','Seasons'],['lastPlaces','Last places'],['rating','Rating'],['luck','Wins above estimate']],'titles')+
+ '<div id="boardModes" role="group" aria-label="Standings columns">'+['Overview','Finishes','Scoring'].map((name,i)=>'<button id="mode'+i+'" aria-pressed="'+(i===0)+'">'+name+'</button>').join('')+'</div>'+
+ '<div class="filters boardFilters">'+select('sort','Sort records',[['titles','Championships'],['w','Wins'],['rate','Win percentage'],['berths','Playoff trips'],['playoffRate','Playoff rate'],['tripDelta','Trips above expected'],['titleDelta','Titles above expected'],['appearances','Finals'],['podium','Podiums'],['avg','Points per game'],['era','Scoring index'],['diff','Margin per game'],['pf','Points scored'],['nSeasons','Seasons'],['lastPlaces','Last places'],['rating','Rating'],['luck','Wins above estimate']],'titles')+
  select('minYears','Minimum seasons',[['1','All tenures'],['3','3+ seasons'],['5','5+ seasons']],'1')+'<input type="search" id="query" placeholder="Find manager or alias" aria-label="Find manager or alias"></div>'+
  '<p>Open a team for its history. Shaded names have fewer than three seasons. '+(!formats[active].done?active+' is in progress. Clinched berths count.':'')+'</p><div id="board"></div>'+ratingNote+covered();
+ const fields={
+  nSeasons:['Years',c=>c.nSeasons],titles:['1st',c=>'<span class="winner">'+c.titles+'</span>'],
+  second:['2nd',c=>c.pod[1]],third:['3rd',c=>c.pod[2]],berths:['Playoffs',c=>c.berths+'/'+c.nSeasons],
+  playoffRate:['PO %',c=>pct(c.berths,c.nSeasons)],w:['W–L–T',c=>c.record],rate:['Win %',c=>c.pct],
+  appearances:['Finals',c=>c.appearances],podium:['Podiums',c=>c.podium],avgFinish:['Avg finish',c=>c.avgFinish?.toFixed(1)??'—'],
+  lastPlaces:['Last',c=>c.lastPlaces],bestRun:['PO streak',c=>c.bestRun],tripDelta:['PO ±',c=>signed(c.tripDelta)],
+  titleDelta:['Titles ±',c=>signed(c.titleDelta)],rating:['Rating',c=>c.n?signed(c.rating):'—'],
+  n:['Games',c=>c.n||'—'],avg:['PF/game',c=>c.n?fmt(c.avg):'—'],era:['Era index',c=>eraLabel(c.era)],
+  diff:['±/game',c=>c.n?signed(c.diff):'—'],luck:['Luck',c=>c.n?signed(c.luck):'—'],
+  paAvg:['PA/game',c=>c.n?fmt(c.pa/c.n):'—'],pf:['For',c=>c.n?fmt(c.pf):'—'],pa:['Against',c=>c.n?fmt(c.pa):'—']
+ };
+ const views=[['nSeasons','titles','second','third','berths','playoffRate','w','rate'],
+  ['appearances','podium','avgFinish','lastPlaces','bestRun','tripDelta','titleDelta','rating'],
+  ['n','avg','era','diff','luck','paAvg','pf','pa']];
+ let mode=0;
  function update(){
+  views.forEach((v,i)=>$('mode'+i).setAttribute?.('aria-pressed',String(i===mode)));
   const q=clean($('query').value),k=$('sort').value||'titles';
   const matches=profiles.filter(c=>c.nSeasons>=Number($('minYears').value||1)&&c.ts.some(t=>clean(people[c.id]+' '+t.team).includes(q))).sort((a,b)=>(b[k]??-Infinity)-(a[k]??-Infinity)||b.w-a.w||b.pf-a.pf);
-  $('board').innerHTML=table('Team|Years|1st|2nd|3rd|Playoffs|PO %|W–L–T|Win %|PF / game|Era index|± / game|Finals|Podiums|Avg finish|Last|PO vs exp.|Titles vs exp.|Rating|Luck|Points for|Against',matches.map(c=>[
-   '<span class="'+(c.nSeasons<3?'brief':'')+'">'+link(c.id)+' ↗<small>'+yearRanges(c.ts.map(t=>t.season))+'</small></span>',
-   c.nSeasons,'<span class="winner">'+c.titles+'</span>',c.pod[1],c.pod[2],c.berths+'/'+c.nSeasons,pct(c.berths,c.nSeasons),c.record,c.pct,c.n?fmt(c.avg):'—',eraLabel(c.era),c.n?signed(c.diff):'—',c.appearances,c.podium,c.avgFinish?.toFixed(1)??'—',c.lastPlaces,signed(c.tripDelta),signed(c.titleDelta),c.n?signed(c.rating):'—',c.n?signed(c.luck):'—',c.n?fmt(c.pf):'—',c.n?fmt(c.pa):'—']));
+  const fieldsShown=views[mode];
+  const head='<thead><tr><th scope="col">Team</th>'+fieldsShown.map(f=>'<th scope="col"'+(f===k?' aria-sort="descending"':'')+'>'+fields[f][0]+'</th>').join('')+'</tr></thead>';
+  const rows=matches.map(c=>'<tr><td><span class="'+(c.nSeasons<3?'brief':'')+'">'+link(c.id)+' ↗<small>'+yearRanges(c.ts.map(t=>t.season))+'</small></span></td>'+
+    fieldsShown.map(f=>'<td data-label="'+fields[f][0]+'" class="col-'+f+'">'+fields[f][1](c)+'</td>').join('')+'</tr>').join('');
+  $('board').innerHTML=matches.length?'<table class="boardTable view'+mode+'">'+head+'<tbody>'+rows+'</tbody></table>':'<p>No teams match these filters.</p>';
   const board=$('board');
   board.onclick=e=>{if(e.target.closest('a'))return;const target=e.target.closest('tbody tr')?.querySelector('a');if(target)location.hash=target.hash}
  }
- $('sort').onchange=$('minYears').onchange=$('query').oninput=update;update()
+ views.forEach((v,i)=>$('mode'+i).onclick=()=>{mode=i;update()});
+ $('sort').onchange=()=>{mode=Math.max(0,views.findIndex(v=>v.includes($('sort').value)));update()};
+ $('minYears').onchange=$('query').oninput=update;update()
 }
 function champs(){
  const wins=record=>record.find(t=>t.finish===1);
