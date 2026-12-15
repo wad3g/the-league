@@ -8,7 +8,11 @@ The historical package uses schema version 5. Check manifest.json for the snapsh
 - The 2003 Outkast Allstarz title was supplied by the league owner. It adds one championship, without an extra season, playoff trip or game.
 - The 18-team 2005 season counts toward service, playoff trips and final placements. It is excluded from W–L–T, points, game logs and single-season statistical records. Retain the source standings for historical display.
 - Use careers or record_standings for official regular-season totals. Win rate is (wins + 0.5 × ties) / games. Playoff rate is trips / seasons played. Both are fractions. Raw scores have no adjustment for changes in scoring rules.
-- Game-by-game coverage is partial. Check coverage.csv before interpreting single-game records, streaks and opponent records. Only 2004 and 2026 have complete regular schedules in this snapshot. The championship bracket includes placement games. The separate consolation bracket has partial coverage. A missing matchup is unknown. Do not fill gaps with losses, zero scores or inferred opponents.
+- Game-by-game coverage is partial. Check coverage.csv before interpreting single-game records, streaks and opponent records. Compare regular and expected_regular for each season. The schedules for Gangsters and Yean Hurrd each reconcile to all 313 eligible regular games. Other managers may have partial game logs. Rivalries rank by games played, then smallest win–loss gap, smallest absolute point differential and manager name. The championship bracket includes placement games. The separate consolation bracket has partial coverage. A missing matchup is unknown. Do not fill gaps with losses, zero scores or inferred opponents.
+
+## Single-game audit
+
+The current Yahoo Head-to-Head and Team Points pages report records since 2011. The archive also includes earlier games and omits 2005. Yahoo lists a 104.68-point win by Yean Hurrd in 2020 and a 0.04-point win by Free W’s in 2015. Both were checked on both team schedules. The 2008 Outkast Allstarz win over Yean Hurrd was 143.58 to 31.94. Read the archive leaders as provisional while game coverage is incomplete.
 
 ## Tables and keys
 

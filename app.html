@@ -18,6 +18,9 @@
 @media(max-width:780px){.panels{grid-template-columns:1fr}.panel{padding:14px}.scoreline{grid-template-columns:minmax(0,1fr) 32% 54px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#ranking td:first-child,#ranking th:first-child{min-width:120px;max-width:132px}}
 .coverage{background:#fff1d3;color:#664300;padding:12px 16px;border-radius:10px;font-size:14px}
 #board td:first-child,#board th:first-child{position:sticky;left:0;background:#f7fbf4;max-width:180px;white-space:normal;min-width:120px;overflow-wrap:anywhere}
+.series{padding:0;margin:8px 0}.series summary,.series-head{display:grid;grid-template-columns:30px minmax(160px,1.25fr) minmax(110px,1fr) 115px 195px;align-items:center;gap:18px;padding:14px 20px;font-variant-numeric:tabular-nums}.series summary:hover,.series[open] summary{background:#eef7e8}.series summary::-webkit-details-marker{display:none}.series small{display:block;letter-spacing:.2px;font-size:11px}.series-head{padding-block:4px;font:700 11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px;color:#526764}.series p{margin:14px 20px}.series .scroll{border:0}.ordinal{font:700 14px ui-monospace,monospace;color:#587069}.right{text-align:right}.split{height:9px;border-radius:5px;overflow:hidden;background:#efded4}.split i{display:block;height:100%;background:#237560}.series .right small:after{content:'  +';color:#086754}.series[open] .right small:after{content:'  −'}.series .last small:after{content:''!important}
+@media(max-width:850px){.series .last,.series-head .last{display:none}.series summary,.series-head{grid-template-columns:24px 1.3fr 1fr 100px;gap:8px}}
+@media(max-width:560px){.series .split,.series-head .split-label{display:none}.series summary,.series-head{grid-template-columns:20px 1fr 88px;padding:12px;gap:6px}.series summary{font-size:14px}.series small{font-size:10px}.filters #a{flex-basis:100%}}
 </style>
 <header><div class="wrap"><div class="line"><a class="brand" href="#">The League</a><span id="badge"></span><a href="#data">Data &amp; exports ↗</a></div><nav id="nav"></nav></div></header>
 <main class="wrap" id="main"></main>
@@ -90,17 +93,64 @@ function manager(id){
  return [link(id,t.team),seasonLink(t.season),t.finish??'Open',t.playoffs?'Yes':t.finish?'No':'Pending',...phases.slice(1,4).map(p=>stat(filterPhase(g,p)).record),g.length?fmt(stat(g).avg):'—']}))+
  '<h2>Against every opponent</h2><div class="filters">'+phaseSelect('All games')+'</div><div id="rivals"></div><h2>Game log</h2><div id="log"></div>';
  function update(){const g=filterPhase(rows,$('phase').value);
- $('rivals').innerHTML=table('Opponent|Games|W–L–T|Win %|Points for|Against|Differential',ids.filter(o=>o!==id).map(o=>({o,...stat(g.filter(r=>r.opp===o))})).sort(by(r=>r.n)).map(r=>['<a href="#compare/'+id+'/'+r.o+'">'+esc(people[r.o])+' ↗</a>',r.n,r.record,r.pct,fmt(r.pf),fmt(r.pa),fmt(r.pf-r.pa)]));
+ $('rivals').innerHTML=table('Opponent|Games|W–L–T|Win %|Points for|Against|Differential',ids.filter(o=>o!==id).map(o=>({o,...stat(g.filter(r=>r.opp===o))})).sort(by(r=>r.n)).map(r=>[(activeIds.has(id)||activeIds.has(r.o)?'<a href="#compare/'+id+'/'+r.o+'">'+esc(people[r.o])+' ↗</a>':link(r.o)),r.n,r.record,r.pct,fmt(r.pf),fmt(r.pa),fmt(r.pf-r.pa)]));
  $('log').innerHTML=log(g)}
  $('phase').onchange=update;update()
 }
+const currentTeams=db.teams.filter(t=>t.season===years[0]).sort((a,b)=>people[a.manager_id].localeCompare(people[b.manager_id]));
+const activeIds=new Set(currentTeams.map(t=>t.manager_id));
+function rivalryRows(id,phase){
+ const groups=new Map();
+ for(const r of filterPhase(results.filter(r=>r.id===id),phase)){
+  if(!groups.has(r.opp))groups.set(r.opp,[]);
+  groups.get(r.opp).push(r)
+ }
+ return [...groups].map(([opp,g])=>({opp,g,...stat(g)})).sort((x,y)=>
+   y.n-x.n||Math.abs(x.w-x.l)-Math.abs(y.w-y.l)||Math.round(Math.abs(x.pf-x.pa)*100)-Math.round(Math.abs(y.pf-y.pa)*100)||people[x.opp].localeCompare(people[y.opp]))
+}
+function teamCoverage(id){
+ if(!historic)return '';
+ const total=totalsFor(db.teams.filter(t=>t.manager_id===id)).n;
+ const count=results.filter(r=>r.id===id&&r.phase==='Regular').length;
+ return '<p class="coverage"><b>'+esc(people[id])+' · '+count+' of '+total+' regular-season games</b> · '+
+ (count<total?'Partial schedule. Rankings can change as games are added. ':total?'Regular schedule complete. ':'No eligible regular games. ')+
+ 'Consolation coverage is partial. 2005 is excluded. <a href="#data">View coverage ↗</a></p>'
+}
 function compare(a,b){
- const choices=ids.map(id=>[id,people[id]]);
- $('main').innerHTML=title('Head to head','Rivalries',teamOnly?'Compare two teams and review their scores.':'Pick two managers to replay their meetings across team names.')+'<div class="filters">'+select('a','First manager',choices,a)+' vs '+select('b','Second manager',choices.filter(([id])=>id!==a),b)+phaseSelect('All games')+'</div><div id="duel"></div>';
- $('a').onchange=$('b').onchange=()=>{let x=$('a').value,y=$('b').value;location.hash='compare/'+x+'/'+(x===y?a:y)};
- function update(){const g=filterPhase(results.filter(r=>r.id===a&&r.opp===b),$('phase').value),c=stat(g),close=high(g,r=>-Math.abs(r.pf-r.pa));
- $('duel').innerHTML=cards([['Wins',c.w,link(a)],['Wins',c.l,link(b)],['Ties',c.t,c.n+' meetings'],['Closest margin',close?fmt(Math.abs(close.pf-close.pa)):'—',close?when(close):'']])+'<h2>'+esc(people[a])+'’s game log</h2>'+log(g)}
- $('phase').onchange=update;update()
+ if(!activeIds.has(a)){
+  if(activeIds.has(b))[a,b]=[b,a];
+  else {a=currentTeams.find(t=>people[t.manager_id]==='Gangsters')?.manager_id||currentTeams[0].manager_id;b=null}
+ }
+ const choices=currentTeams.map(t=>{
+  const name=people[t.manager_id], key=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+  return [t.manager_id,key(t.team)===key(name)?name:name+' · '+t.team]
+ });
+ $('main').innerHTML=title('Head to head','Rivalries','Choose a current team to see its most frequent opponents, including former members.')+
+ '<div class="filters">'+select('a',years[0]+' team',choices,a)+select('limit','Rivalry count',[['5','Top 5'],['10','Top 10']],'10')+phaseSelect('All games')+'</div><div id="duel"></div>';
+ $('a').onchange=()=>{
+  if(!activeIds.has($('a').value))return;
+  a=$('a').value;b=null;
+  if(typeof history!=='undefined')history.replaceState(null,'','#compare/'+a);
+  update()
+ };
+ function update(){
+  const phase=$('phase').value||phases[0],limit=$('limit').value==='5'?5:10;
+  const ranked=rivalryRows(a,phase),shown=ranked.slice(0,limit);
+  const picked=ranked.find(x=>x.opp===b);
+  const draw=(x,rank,open=false)=>{
+   const last=x.g.at(-1),margin=(x.pf-x.pa)/x.n;
+   return '<details class="series"'+(open?' open':'')+'><summary><span class="ordinal">'+rank+'</span><span>'+esc(people[x.opp])+
+    '<small>'+x.n+' game'+(x.n===1?'':'s')+(activeIds.has(x.opp)?'':' · Former member')+'</small></span>'+
+    '<span class="split" aria-label="Win share"><i style="width:'+x.pct+'"></i></span>'+
+    '<span class="right">'+x.record+'<small>'+x.pct+' wins</small></span>'+
+    '<span class="right last">'+last.r+' '+fmt(last.pf)+' – '+fmt(last.pa)+'<small>'+last.y+' · W'+last.w+'</small></span></summary>'+
+    '<p>'+link(a)+' vs. '+link(x.opp)+' · '+fmt(x.pf/x.n)+' to '+fmt(x.pa/x.n)+' points per game · '+(margin>0?'+':'')+fmt(margin)+' average margin</p>'+log(x.g)+'</details>'
+  };
+  $('duel').innerHTML=teamCoverage(a)+'<h2>'+link(a)+' vs. the league</h2><p>Ranked by meetings, then closest win–loss split and smallest total point difference. Expand a row for every imported game.</p>'+
+    (picked&&!shown.includes(picked)?draw(picked,ranked.indexOf(picked)+1,true):'')+
+    (shown.length?'<div class="series-head"><span>#</span><span>Opponent</span><span class="split-label">Win share</span><span class="right">W–L–T</span><span class="right last">Last game</span></div>'+shown.map((x,i)=>draw(x,i+1,x===picked)).join(''):'<p>No games in this category.</p>')
+ }
+ $('phase').onchange=$('limit').onchange=update;update()
 }
 function season(y){
  const s=db.seasons.find(s=>s.season===y), entries=db.teams.filter(t=>t.season===y).sort((a,b)=>a.finish-b.finish),g=results.filter(r=>r.y===y);
@@ -121,8 +171,18 @@ function records(){
  $('main').innerHTML=title('League history','Record book','Choose a game type. 2005 is excluded from game and scoring records.')+phaseSelect('All games')+'<div id="marks"></div>';
  function update(){
  const g=filterPhase(results,$('phase').value),all=g.filter((_,i)=>i%2===0),wins=g.filter(r=>r.r==='W'),cs=ids.map(id=>career(id,g,db.teams)).filter(c=>c.n);
- const scores=[['Highest score',g,r=>r.pf],['Lowest score',g,r=>-r.pf],['Biggest blowout',wins,r=>r.pf-r.pa],['Narrowest win',wins,r=>-Math.abs(r.pf-r.pa)],['Highest combined',all,r=>r.pf+r.pa],['Lowest combined',all,r=>-r.pf-r.pa],['Most points in a loss',g.filter(r=>r.r==='L'),r=>r.pf],['Fewest points in a win',wins,r=>-r.pf]];
- $('marks').innerHTML='<h2>Single games · imported results</h2>'+table(teamOnly?'Record|Mark|Team|Score|Opponent|When|Stage':'Record|Mark|Manager|Score|Opponent|When|Stage',scores.flatMap(([name,rows,f])=>{const best=high(rows,f);return rows.filter(r=>f(r)===f(best)).map(r=>[name,fmt(Math.abs(f(r))),link(r.id),fmt(r.pf)+' – '+fmt(r.pa),link(r.opp),when(r),r.phase])}))+
+ const scores=[['Highest score',g,r=>r.pf],['Lowest score',g,r=>-r.pf],['Biggest blowout',wins,r=>Math.round((r.pf-r.pa)*100)/100],['Narrowest win',wins,r=>-Math.abs(Math.round((r.pf-r.pa)*100))/100],['Highest combined',all,r=>Math.round((r.pf+r.pa)*100)/100],['Lowest combined',all,r=>-Math.round((r.pf+r.pa)*100)/100],['Most points in a loss',g.filter(r=>r.r==='L'),r=>r.pf],['Fewest points in a win',wins,r=>-r.pf]];
+ const sourceRows=historic&&$('phase').value==='All games'?[
+  ['Biggest blowout',2020,12,'Yean Hurrd',true],['Narrowest win',2015,6,'Free W’s',true],
+  ['Highest score',2024,17,'Gangsters'],['Lowest score',2015,10,'TrillBill']
+ ].map(([name,y,w,person,margin])=>{
+  const r=g.find(x=>x.y===y&&x.w===w&&people[x.id]===person);
+  if(!r)return null;
+  return [name,fmt(margin?r.pf-r.pa:r.pf),link(r.id),fmt(r.pf)+' – '+fmt(r.pa),link(r.opp),when(r),r.phase]
+ }).filter(Boolean):[];
+ const labels='Record|Mark|Manager|Score|Opponent|When|Stage';
+ $('marks').innerHTML=(sourceRows.length?'<h2>Yahoo record book · 2011–2026</h2><p>Checked against Yahoo’s Head-to-Head and Team Points records. Earlier seasons can change the leaders below.</p>'+table(labels,sourceRows):'')+
+ '<h2>Single games · '+(historic?'archive since 2004':'imported results')+'</h2>'+(historic?'<p>These marks use the available box scores. The game type filter applies to this table. Missing games can change the leaders.</p>':'')+table(teamOnly?'Record|Mark|Team|Score|Opponent|When|Stage':'Record|Mark|Manager|Score|Opponent|When|Stage',scores.flatMap(([name,rows,f])=>{const best=high(rows,f);return rows.filter(r=>f(r)===f(best)).map(r=>[name,fmt(Math.abs(f(r))),link(r.id),fmt(r.pf)+' – '+fmt(r.pa),link(r.opp),when(r),r.phase])}))+
  (historic?officialRecords():((teamOnly?'<h2>Season leaders</h2>':'<h2>Career leaders</h2>')+table(teamOnly?'Record|Mark|Team':'Record|Mark|Manager', [['Championships','titles'],['Playoff appearances','po'],['Wins','w'],['Longest win streak','best'],['Longest losing streak','worst'],['Points scored','pf'],['Points allowed','pa']].flatMap(([label,k])=>{const pool=['titles','po'].includes(k)?ids.map(id=>career(id,results,db.teams)):cs;return pool.filter(c=>c[k]===high(pool,c=>c[k])[k]&&c[k]>0).map(c=>[label,['pf','pa'].includes(k)?fmt(c[k]):c[k],link(c.id)])}))+
  (teamOnly?'':'<h2>Top scoring seasons</h2>'+table('Team|Manager|Year|Points|Games|PF / game',db.teams.map(t=>({t,...stat(g.filter(r=>r.t===t))})).filter(c=>c.n).sort(by(c=>c.pf)).slice(0,10).map(c=>[link(c.t.manager_id,c.t.team),link(c.t.manager_id),seasonLink(c.t.season),fmt(c.pf),c.n,fmt(c.avg)])))+'<p>Streaks span seasons within the selected game type. Ties break streaks. Medals and playoff appearances always cover all finished seasons.</p>'))
  }
@@ -173,10 +233,10 @@ function historyRecord(id){
  $('main').innerHTML=title('Manager profile · '+c.nSeasons+' seasons',people[id],'Career totals exclude 2005 games and points. Season rows show original Yahoo standings.')+
  cards([['Regular W–L–T',s.record,s.pct+' wins'],['1st / 2nd / 3rd',c.pod.join(' / '),'Final finishes'],['Playoff trips',po+' / '+c.nSeasons,pct(po,c.nSeasons)+' including clinches'],['Points scored',s.n?fmt(s.pf):'—',s.n?fmt(s.avg)+' per game':'2005 excluded']])+
  '<p><strong>Active seasons</strong> '+yearRanges(c.ts.map(t=>t.season))+' &nbsp; · &nbsp; <strong>Championships</strong> '+(db.champions.filter(t=>t.manager_id===id).sort((a,b)=>a.season-b.season).map(t=>t.season===2003?t.season+' (title only)':seasonLink(t.season)).join(', ')||'None')+'</p><h2>Team history</h2>'+table('Team|Season|Finish|Playoffs|Regular|PF|PA|PF / game|Moves',c.ts.slice().reverse().map(t=>{const z=totalsFor([t],true);return [link(id,t.team),seasonLink(t.season),t.finish??'Open',t.playoffs?'Yes':'No',z.record,fmt(z.pf),fmt(z.pa),fmt(z.avg),official[t.team_id].moves??'—']}))+
- '<h2>Opponent records</h2>'+covered()+phaseSelect('All games')+'<div id="rivals"></div><h2>Game log</h2><div id="log"></div>';
+ '<h2>Opponent records</h2>'+teamCoverage(id)+phaseSelect('All games')+'<div id="rivals"></div><h2>Game log</h2><div id="log"></div>';
  function update(){
  const g=filterPhase(results.filter(r=>r.id===id),$('phase').value);
- $('rivals').innerHTML=table('Opponent|Games|W–L–T|Win %|Points for|Against|Margin',ids.filter(o=>o!==id).map(o=>({o,...stat(g.filter(r=>r.opp===o))})).filter(r=>r.n).sort(by(r=>r.n)).map(r=>['<a href="#compare/'+id+'/'+r.o+'">'+esc(people[r.o])+' ↗</a>',r.n,r.record,r.pct,fmt(r.pf),fmt(r.pa),fmt(r.pf-r.pa)]));
+ $('rivals').innerHTML=table('Opponent|Games|W–L–T|Win %|Points for|Against|Margin',ids.filter(o=>o!==id).map(o=>({o,...stat(g.filter(r=>r.opp===o))})).filter(r=>r.n).sort(by(r=>r.n)).map(r=>[(activeIds.has(id)||activeIds.has(r.o)?'<a href="#compare/'+id+'/'+r.o+'">'+esc(people[r.o])+' ↗</a>':link(r.o)),r.n,r.record,r.pct,fmt(r.pf),fmt(r.pa),fmt(r.pf-r.pa)]));
  $('log').innerHTML=log(g)}
  $('phase').onchange=update;update()
 }
@@ -187,13 +247,13 @@ function render(){
  $('nav').innerHTML=[...(historic?[['home','All-time'],['champs','Champions']]:[['home',teamOnly?'Standings':'All-time']]),['records','Record book'],['compare','Rivalries'],['season',teamOnly?'Scores':'Seasons']].map(([k,v])=>'<a href="#'+k+'" class="'+((view||'home')===k?'on':'')+'">'+v+'</a>').join('');
  if(view==='home')home();
  else if(view==='manager'&&ids.includes(a))manager(a);
- else if(view==='compare'){const x=ids.includes(a)?a:ids[0];compare(x,ids.includes(b)&&b!==x?b:ids.find(id=>id!==x))}
+ else if(view==='compare')compare(a,b);
  else if(view==='season')season(years.includes(+a)?+a:years[0]);
  else if(view==='champs'&&historic)champs();
  else if(view==='records')records();
  else if(view==='data')data();
  else home();
- if(historic&&['compare','season','records','data'].includes(view))$('main').insertAdjacentHTML('afterbegin',covered());
+ if(historic&&['season','records','data'].includes(view))$('main').insertAdjacentHTML('afterbegin',covered());
  $('main').insertAdjacentHTML('beforeend','<footer><small>The League · H2H archive</small> &nbsp; <a href="#home">'+(teamOnly?'Standings':'All managers')+'</a> &nbsp; <a href="#data">Coverage & rules</a>'+ (db.meta.sample?'':' &nbsp; <a href="https://fantasysports.yahoo.com/" rel="noreferrer">Fantasy data provided by Yahoo Fantasy</a>')+'</footer>');
  window.scrollTo(0,0)
 }
