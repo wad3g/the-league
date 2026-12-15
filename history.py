@@ -110,6 +110,14 @@ def read_history():
                 continue
             if any(entries[k]["playoff"] != (key=="br") for g in br for k in g[2:4]):continue
             games.extend(br)
+        # Weekly Yahoo matchup panels can repeat playoff games under consolation.
+        # Only accept reviewed matchups between non-qualifiers, with no overlap.
+        for w,i,j,x,z in source.get('con_scores',[]):
+            a,b=f'{y}-{i}',f'{y}-{j}'
+            if (a==b or any(entries[k]['playoff'] or w<=sum(entries[k]['record']) for k in (a,b))
+                    or any(g[0]==w and {a,b}.intersection(g[2:4]) for g in games)):
+                raise ValueError(f'Invalid consolation game in {year}, week {w}')
+            games.append([w,'Consolation',a,b,x,z,a if x>z else b if z>x else None])
         if source.get('games'):
             games.extend(regular(y,source['games'],entries))
         if year==2026: regular(y,[[g[0],int(g[2].split('-')[1]),int(g[3].split('-')[1]),g[4],g[5]] for g in games if g[1]=='Regular'],entries)

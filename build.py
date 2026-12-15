@@ -117,6 +117,14 @@ CREATE VIEW results AS
  score_a pf,score_b pa,CASE WHEN winner IS NULL THEN 'T' WHEN winner=team_a THEN 'W' ELSE 'L' END result FROM games
  UNION ALL SELECT game_id,season,week,phase,team_b,team_a,score_b,score_a,
  CASE WHEN winner IS NULL THEN 'T' WHEN winner=team_b THEN 'W' ELSE 'L' END FROM games;
+CREATE VIEW season_records AS
+ WITH postseason AS (
+ SELECT team_id,sum(result='W') w,sum(result='L') l,sum(result='T') t
+ FROM results WHERE phase='Playoffs' GROUP BY team_id)
+ SELECT season,team_id,manager_id,wins regular_wins,losses regular_losses,ties regular_ties,
+ coalesce(w,0) playoff_wins,coalesce(l,0) playoff_losses,coalesce(t,0) playoff_ties,
+ wins+coalesce(w,0) wins,losses+coalesce(l,0) losses,ties+coalesce(t,0) ties
+ FROM record_standings LEFT JOIN postseason USING(team_id);
 CREATE VIEW rivals AS
  SELECT t.manager_id, o.manager_id opponent, r.phase, count(*) games, sum(result='W') wins,
  sum(result='L') losses,sum(result='T') ties,round(sum(pf),2) pf,round(sum(pa),2) pa
@@ -215,7 +223,7 @@ def build(archive,demo,out):
     if all(s.get('team_only') for s in archive):
         meta.update(team_only=True,source=archive[0]['source'])
     if archive[0].get('history'):
-        meta.update(history=True,excluded_record_seasons=[2005],schema_version=6,source='Yahoo Fantasy · league standings, schedules and brackets · Dec 15, 2026')
+        meta.update(history=True,excluded_record_seasons=[2005],schema_version=7,source='Yahoo Fantasy · league standings, schedules and brackets · Dec 15, 2026')
         meta['coverage']=[dict(season=s['year'],expected_regular=sum(sum(t['record']) for t in s['teams'].values())//2,regular=sum(g[1]=='Regular' for g in s['games']),playoffs=sum(g[1]=='Playoffs' for g in s['games']),consolation=sum(g[1]=='Consolation' for g in s['games'])) for s in archive if s['year']!=2005]
         files_coverage=io.StringIO()
         writer=csv.DictWriter(files_coverage,fieldnames=list(meta['coverage'][0]))
@@ -230,7 +238,7 @@ def build(archive,demo,out):
     files={'GUIDE.md':(ROOT/'GUIDE.md').read_bytes(),'league.sqlite':db.read_bytes(),'schema.sql':SCHEMA.encode()}
     db.unlink()
     if meta.get('history'): files['coverage.csv']=files_coverage.getvalue().encode()
-    for name in [*tables,'results','rivals','aliases','champions','record_standings'] + (['careers'] if meta.get('history') else []):
+    for name in [*tables,'results','rivals','aliases','champions','record_standings'] + (['careers','season_records'] if meta.get('history') else []):
         cur=con.execute('SELECT * FROM '+name)
         keys=[c[0] for c in cur.description]
         buf=io.StringIO()

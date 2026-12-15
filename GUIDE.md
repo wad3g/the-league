@@ -1,6 +1,6 @@
 # The League • Historical H2H export
 
-The historical package uses schema version 6. Check manifest.json for the snapshot date, sample flag, source, row counts, coverage, warnings and SHA-256 hashes. A sample package uses fictional data and lacks historical standings.
+The historical package uses schema version 7. Check manifest.json for the snapshot date, sample flag, source, row counts, coverage, warnings and SHA-256 hashes. A sample package uses fictional data and lacks historical standings.
 
 ## How to count
 
@@ -9,11 +9,13 @@ The historical package uses schema version 6. Check manifest.json for the snapsh
 - The 18-team 2005 season counts toward service, playoff trips and final placements. It is excluded from W–L–T, points, game logs and single-season statistical records. Retain the source standings for historical display.
 - careers.toilet_bowl_finishes counts the bottom four in each completed season by final place, including 2005. Unfinished seasons and title-only years contribute zero. This count does not require consolation scores.
 - Use careers or record_standings for official regular-season totals. Win rate is (wins + 0.5 × ties) / games. Playoff rate is trips / seasons played. Both are fractions. Raw scores have no adjustment for changes in scoring rules.
-- Game-by-game coverage is partial. Check coverage.csv before interpreting single-game records, streaks and opponent records. Compare regular and expected_regular for each season. The schedules for Gangsters and Yean Hurrd each reconcile to all 313 eligible regular games. Other managers may have partial game logs. Rivalries rank by games played, then smallest win–loss gap, smallest absolute point differential and manager name. The championship bracket includes placement games. The separate consolation bracket has partial coverage. A missing matchup is unknown. Do not fill gaps with losses, zero scores or inferred opponents.
+- All 1,906 eligible regular matchups reconcile to standings across 22 seasons. The 90 playoff games include placement rounds. The 83 separate consolation games cover 2004 and 2007–2025. The 2006 panel showed only playoff teams and byes. No separate results were verified. Check coverage.csv by season.
+- Use season_records for regular, playoff and overall W–L–T. Overall includes every championship-bracket game, excluding byes and consolation. Scoring, seeding and estimates use regular seasons. Gangsters went 12–3 and 2–0 in 2024 for 14–3 overall.
+- Rivalries rank by games played, then smallest win–loss gap, smallest absolute point differential and manager name. The game-type filter determines which rounds count.
 
 ## Single-game audit
 
-The current Yahoo Head-to-Head and Team Points pages report records since 2011. The archive also includes earlier games and omits 2005. Yahoo lists a 104.68-point win by Yean Hurrd in 2020 and a 0.04-point win by Free W’s in 2015. Both were checked on both team schedules. The 2008 Outkast Allstarz win over Yean Hurrd was 143.58 to 31.94. Read the archive leaders as provisional while game coverage is incomplete.
+The current Yahoo Head-to-Head and Team Points pages report records since 2011. The archive also includes earlier games and omits 2005. Yahoo lists a 104.68-point win by Yean Hurrd in 2020 and a 0.04-point win by Free W’s in 2015. Both were checked on both team schedules. The 2008 Outkast Allstarz win over Yean Hurrd was 143.58 to 31.94. The 2006 consolation bracket remains unverified.
 
 ## Tables and keys
 
@@ -26,7 +28,8 @@ Open league.sqlite read-only or use the matching UTF-8 CSVs. The JSON contains m
 | teams | One team_id per season and manager_id. Original team spelling, final finish and playoffs flag. |
 | standings | One source row per team_id with regular wins, losses, ties, points for and against, moves when available and alias_status. |
 | aliases | Every team name by year and manager. An owner confirmation or Yahoo profile match identifies a link. Same team label indicates a name-based grouping. Unconfirmed entries are separate pending review. |
-| record_standings | Teams joined to eligible historical standings. Includes regular totals for years whose weekly scores are missing. |
+| record_standings | Teams joined to eligible historical standings. Excludes 2005. |
+| season_records | Eligible team seasons with regular and playoff splits. Unprefixed wins, losses and ties combine both. |
 | champions | Final first places plus titles_only. Count each row once. |
 | titles_only | Owner-supplied championship without season statistics. |
 | careers | One row per manager. Seasons and record_seasons have different eligibility. Ineligible statistical totals are null. |
