@@ -1,0 +1,10 @@
+private/
+demo/
+public/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env*
+*.pem
+*.key
+manager-review.*
