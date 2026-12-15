@@ -24,35 +24,38 @@
 #board tbody tr{cursor:pointer}#board .brief{opacity:.67}.teamBanner{padding:clamp(22px,4vw,38px);margin:22px 0;border-radius:18px;background:#103731;color:#f4f8ef}.teamBanner .eyebrow{color:#b8ee78}.teamBanner h1{overflow-wrap:anywhere}.titleYears{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.titleYears a,.titleYears span{font:700 14px ui-monospace,monospace;color:#ffdf98;background:#294d40;border:1px solid #527057;padding:6px 11px;border-radius:7px}.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(318px,100%),1fr));gap:14px;margin:16px 0}.fact{display:flex;justify-content:space-between;gap:9px;border-top:1px solid #e7ece7;padding:9px 0;font-size:14px;font-variant-numeric:tabular-nums}.fact strong{text-align:right}.finishPanel{overflow:hidden}.finishPanel .line h2{margin:0}.finishChart{display:flex;overflow-x:auto;background:repeating-linear-gradient(0deg,transparent,transparent 27px,#e5ebe5 27px,#e5ebe5 28px);padding:4px 0}.finishCol{position:relative;flex:1;max-width:68px;min-width:34px;text-align:center;height:186px}.finishCol b{position:absolute;left:50%;transform:translateX(-50%);width:26px;height:26px;font-size:13px;line-height:26px;border-radius:50%;background:#edf0ed;color:#455854}.finishCol:hover{background:#f0f8e8}.finishCol small{position:absolute;bottom:0;left:0;width:100%}.finishCol .podot{background:#14634f;color:white}.finishCol .champdot{background:#f4c459;color:#533900}.profile-grid h2{font-size:20px}
 .aliasList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(222px,100%),1fr));gap:8px}.aliasList a{padding:11px 15px;background:#fff;border-radius:10px;border:1px solid #dde2d9;overflow-wrap:anywhere}.aliasList a:hover{background:#eef7e8}.aliasList small{display:block;margin-top:3px;letter-spacing:0}.aliasBlock{margin:20px 0}
 .plot{overflow:auto}.plot svg{min-width:620px;width:100%;display:block}.plot text{font:13px ui-monospace,monospace;fill:#466358}.teamBanner a{color:#ddf7b4}.teamBanner .titleYears a{color:#ffdf98}.teamBanner h2{margin:6px 0 10px;font-size:clamp(25px,4vw,42px)}.profile-grid>div{min-width:0}
-#boardModes{display:inline-flex;max-width:100%;background:#e4eae3;border-radius:10px;padding:4px;gap:2px}
-#boardModes button{font-size:14px;background:transparent;border:0;padding:8px 16px}
-#boardModes button[aria-pressed=true]{background:#124b3f;color:white}
-.boardFilters input{flex:1;min-width:0}.boardFilters select{min-width:0}
+body:has(.boardFilters) .wrap{width:100%;max-width:none;padding-inline:clamp(14px,2vw,52px)}
+.boardFilters #query{flex:1;min-width:150px}
+.sortControls{display:flex;gap:5px}.sortControls select{min-width:0}
+#columns{position:relative;overflow:visible;margin:0;padding:9px 14px;border-radius:8px}
+#options{position:absolute;z-index:3;top:calc(100% + 6px);right:0;background:white;padding:14px;box-shadow:0 10px 28px #10373126;border:1px solid #d2dcd4;border-radius:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(420px,94vw);max-height:62vh;overflow:auto;gap:6px;font-size:14px}
+#options label{display:flex;gap:5px;align-items:center;cursor:pointer}
+#options input{accent-color:#124b3f}
 #board{border-radius:14px;border:1px solid #dde2d9;background:white;container-type:inline-size}
-#board>p{padding:20px}#board table{width:100%;table-layout:fixed;font-size:14px}
-#board td,#board th{padding:13px 7px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
-#board th[aria-sort]{color:#0e5c49;background:#e1ecde}
-#board td:first-child,#board th:first-child{position:static;width:22%;max-width:none;min-width:0;padding-left:15px}
+#board>p{padding:20px}#board table{width:100%;font-size:clamp(13px,1.02vw,16px)}
+#board td,#board th{padding:13px clamp(4px,.4vw,11px);letter-spacing:0}
+#board th{padding-block:0}
+#board th button{background:transparent;font:inherit;text-transform:uppercase;border:0;line-height:1.2;padding:13px 0;width:100%;text-align:inherit}
+#board th button:hover{text-decoration:underline}
+#board th[aria-sort]{color:#0e5c49;background:#dbead8}
+#board td:first-child,#board th:first-child{position:static;min-width:135px;padding-left:14px}
 #board th:last-child,#board td:last-child{padding-right:14px}
 #board th:first-child{border-radius:13px 0 0}#board th:last-child{border-radius:0 13px 0 0}
-@container(min-width:861px){#board .view0 :is(td,th):nth-child(8){width:14%}
-#board .view0 :is(td,th):nth-child(-n+5):not(:first-child){width:7%}}
-#board td a{font-size:15px}#board td small{font-size:11px;line-height:1.3}
+#board td a{font-size:1.05em}#board td small{font-size:11px;line-height:1.3}
 #board tr:hover td{background:#f1f8ec}
-@container(max-width:860px){
- #board .boardTable,#board tbody{display:block}
- #board thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- #board tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 14px;gap:8px 6px}
- #board tbody tr+tr{border-top:1px solid #d7e0d8}
- #board tbody tr td:nth-child(n){padding:0;width:auto;min-width:0;border:0;background:none;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
- #board tbody tr td:first-child{grid-column:1/-1}
- #board td:first-child span{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
- #board td small{margin-left:auto}#board td:not(:first-child):before{display:block;content:attr(data-label);color:#587069;font:600 10px/1.6 ui-monospace,monospace;text-transform:uppercase}
- #board tbody tr td.col-w{letter-spacing:-.5px}
-}
+
+ #board .compact,#board .compact tbody{display:block}
+ #board .compact thead{display:none}
+ #board .compact tbody tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(104px,22%),1fr));padding:12px 14px;gap:8px 6px}
+ #board .compact tbody tr+tr{border-top:1px solid #d7e0d8}
+ #board .compact tbody tr td:nth-child(n){padding:0;width:auto;min-width:0;border:0;background:none;text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:14px;font-variant-numeric:tabular-nums}
+ #board .compact tbody tr td:first-child{grid-column:1/-1}
+ #board .compact td:first-child span{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+ #board .compact td small{margin-left:auto}#board .compact td:not(:first-child):before{display:block;content:attr(data-label);color:#587069;font:600 10px/1.6 ui-monospace,monospace;text-transform:uppercase}
+ #board .compact tbody tr td.col-w{letter-spacing:-.5px}
 @container(max-width:385px){#board tbody tr td:nth-child(n){font-size:12px}#board tbody tr{padding:12px 9px;gap:8px 3px}#board td:not(:first-child):before{font-size:9px}}
 @container(max-width:308px){#board tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){.boardFilters{display:grid;grid-template-columns:1.2fr 1fr;gap:7px}.boardFilters input{grid-column:1/-1}.boardFilters>*{width:100%;padding:10px 7px}#boardModes{display:flex}#boardModes button{flex:1;padding:8px 5px;font-size:13px}.line .brand{white-space:nowrap}}
+@media(max-width:650px){.boardFilters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.boardFilters #query,.sortControls{grid-column:1/-1}.sortControls select{flex:1}.boardFilters>*{width:100%;min-width:0}.boardFilters #minYears{padding:10px 7px}.line .brand{white-space:nowrap}#columns{grid-area:1/2}#options{width:calc(100vw - 28px);font-size:13px}}
 </style>
 <header><div class="wrap"><div class="line"><a class="brand" href="#">The League</a><span id="badge"></span><a href="#data">Data &amp; exports ↗</a></div><nav id="nav"></nav></div></header>
 <main class="wrap" id="main"></main>
@@ -221,8 +224,16 @@ function records(){
  }
  $('phase').onchange=update;update()
 }
+function activeCoverage(){
+ const rows=profiles.filter(c=>activeIds.has(c.id)).map(c=>{
+  const regular=results.filter(r=>r.id===c.id&&r.phase==='Regular');
+  const gaps=c.eligible.filter(t=>regular.filter(r=>r.y===t.season).length<t.n);
+  return [link(c.id),regular.length+' / '+c.n,c.n-regular.length,yearRanges(gaps.map(t=>t.season))||'Complete']
+ });
+ return '<h2>Active members · regular season</h2><p>Standings supply season totals. Each weekly matchup supplies two opponent records, one for each team. Missing scores stay blank. 2005 is excluded.</p>'+table('Team|Games imported|Missing|Incomplete seasons',rows)
+}
 function data(){
- $('main').innerHTML=title('Research desk','Data & exports',db.meta.source+(teamOnly?' · Team names only. Manager identities are unconfirmed.':'')+' · Built '+db.meta.built_utc.slice(0,10))+'<div class="filters"><button id="json">Save full JSON</button><a href="league-data.zip" download>Download agent package ↓</a></div><p>The ZIP includes SQLite, CSV tables and alias mappings, JSON, schema, checksums and an analysis guide. For a standalone HTML preview, use Save full JSON or the separate ZIP.</p><h2>Season coverage</h2>'+table('Year|League|Teams|Games|Status',db.seasons.slice().reverse().map(s=>[seasonLink(s.season),esc(s.league),db.teams.filter(t=>t.season===s.season).length,games.filter(g=>g.season===s.season).length,s.finished?'Final':'In progress']))+(historic?'<h2>Game log detail</h2>'+table('Year|Regular|Playoffs|Consolation',cov.slice().reverse().map(c=>[seasonLink(c.season),c.regular+' / '+c.expected_regular,c.playoffs,c.consolation])):'')+'<h2>Checks</h2><p>'+esc(db.meta.warnings.join(' • ')||'No discrepancies flagged by the import checks. Coverage is limited to the seasons shown.')+'</p><details open><summary>Counting rules</summary>Records count completed games. Ties count half toward win percentage. Playoff trips include current clinches. 2003 is title only. 2005 counts for participation, finishes and playoff trips only. Consolation is separate. Points are raw, without scoring-era adjustments.</details>';
+ $('main').innerHTML=title('Research desk','Data & exports',db.meta.source+(teamOnly?' · Team names only. Manager identities are unconfirmed.':'')+' · Built '+db.meta.built_utc.slice(0,10))+'<div class="filters"><button id="json">Save full JSON</button><a href="league-data.zip" download>Download agent package ↓</a></div><p>The ZIP includes SQLite, CSV tables and alias mappings, JSON, schema, checksums and an analysis guide. For a standalone HTML preview, use Save full JSON or the separate ZIP.</p><h2>Season coverage</h2>'+table('Year|League|Teams|Games|Status',db.seasons.slice().reverse().map(s=>[seasonLink(s.season),esc(s.league),db.teams.filter(t=>t.season===s.season).length,games.filter(g=>g.season===s.season).length,s.finished?'Final':'In progress']))+(historic?activeCoverage()+'<h2>Game log detail</h2><p>Consolation counts verified games only. A dash means no scores were imported. Some Yahoo consolation pages repeated the championship bracket. Toilet Bowl finishes use final standings, so these gaps do not affect them.</p>'+table('Year|Regular|Playoffs|Consolation',cov.slice().reverse().map(c=>[seasonLink(c.season),c.regular+' / '+c.expected_regular,c.playoffs||'—',c.consolation||'—'])):'')+'<h2>Checks</h2><p>'+esc(db.meta.warnings.join(' • ')||'No discrepancies flagged by the import checks. Coverage is limited to the seasons shown.')+'</p><details open><summary>Counting rules</summary>Records count completed games. Ties count half toward win percentage. Playoff trips include current clinches. 2003 is title only. 2005 counts for participation, finishes and playoff trips only. Toilet Bowl counts the bottom four final places each completed year. Consolation games are separate. Points are raw, without scoring-era adjustments.</details>';
  $('json').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download=db.meta.sample?'sample.json':'league.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 }
 const historic=!!db.meta.history;
@@ -244,6 +255,7 @@ function yearRanges(ys){
 }
 /*HISTORY_UI*/
 function render(){
+ if(historic)boardObserver?.disconnect();
  let [view,a,b]=location.hash.slice(1).split('/');if(!view||view==='dashboard')view='home';
  $('badge').innerHTML=db.meta.sample?'<span class="pill">Sample data · Fictional</span>':db.meta.warnings.length?'<a class="pill" href="#data">Check coverage</a>':'H2H FOOTBALL';
  $('nav').innerHTML=[...(historic?[['home','All-time'],['champs','Champions'],['trends','Trends']]:[['home',teamOnly?'Standings':'All-time']]),['records','Record book'],['compare','Rivalries'],['season',teamOnly?'Scores':'Seasons']].map(([k,v])=>'<a href="#'+k+'" class="'+((view||'home')===k?'on':'')+'">'+v+'</a>').join('');

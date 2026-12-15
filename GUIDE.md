@@ -1,12 +1,13 @@
 # The League • Historical H2H export
 
-The historical package uses schema version 5. Check manifest.json for the snapshot date, sample flag, source, row counts, coverage, warnings and SHA-256 hashes. A sample package uses fictional data and lacks historical standings.
+The historical package uses schema version 6. Check manifest.json for the snapshot date, sample flag, source, row counts, coverage, warnings and SHA-256 hashes. A sample package uses fictional data and lacks historical standings.
 
 ## How to count
 
 - Yahoo standings cover 2004–2026. The 2026 regular season is complete. Playoff berths count and final places remain open.
 - The 2003 Outkast Allstarz title was supplied by the league owner. It adds one championship, without an extra season, playoff trip or game.
 - The 18-team 2005 season counts toward service, playoff trips and final placements. It is excluded from W–L–T, points, game logs and single-season statistical records. Retain the source standings for historical display.
+- careers.toilet_bowl_finishes counts the bottom four in each completed season by final place, including 2005. Unfinished seasons and title-only years contribute zero. This count does not require consolation scores.
 - Use careers or record_standings for official regular-season totals. Win rate is (wins + 0.5 × ties) / games. Playoff rate is trips / seasons played. Both are fractions. Raw scores have no adjustment for changes in scoring rules.
 - Game-by-game coverage is partial. Check coverage.csv before interpreting single-game records, streaks and opponent records. Compare regular and expected_regular for each season. The schedules for Gangsters and Yean Hurrd each reconcile to all 313 eligible regular games. Other managers may have partial game logs. Rivalries rank by games played, then smallest win–loss gap, smallest absolute point differential and manager name. The championship bracket includes placement games. The separate consolation bracket has partial coverage. A missing matchup is unknown. Do not fill gaps with losses, zero scores or inferred opponents.
 

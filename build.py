@@ -130,8 +130,10 @@ CREATE VIEW careers AS
  SELECT manager_id, count(*) seasons, sum(playoffs) playoff_trips,
  round(1.0*sum(playoffs)/count(*),6) playoff_rate,
  sum(CASE WHEN finish=2 THEN 1 ELSE 0 END) second_places,
- sum(CASE WHEN finish=3 THEN 1 ELSE 0 END) third_places
- FROM teams GROUP BY manager_id),
+ sum(CASE WHEN finish=3 THEN 1 ELSE 0 END) third_places,
+ sum(CASE WHEN finish > field_size-4 THEN 1 ELSE 0 END) toilet_bowl_finishes
+ FROM teams JOIN (SELECT season,count(*) field_size FROM teams GROUP BY season) USING(season)
+ GROUP BY manager_id),
  records AS (
  SELECT manager_id, count(*) record_seasons, sum(wins) wins, sum(losses) losses,
  sum(ties) ties, round(sum(pf),2) pf, round(sum(pa),2) pa,
@@ -140,7 +142,7 @@ CREATE VIEW careers AS
  SELECT manager_id, manager, seasons, playoff_trips, playoff_rate,
  (SELECT count(*) FROM champions c WHERE c.manager_id=m.manager_id) titles,
  second_places, third_places, coalesce(record_seasons,0) record_seasons,
- wins, losses, ties, win_rate, pf, pa
+ wins, losses, ties, win_rate, pf, pa, toilet_bowl_finishes
  FROM managers m JOIN service USING(manager_id) LEFT JOIN records USING(manager_id);
 """
 
@@ -213,7 +215,7 @@ def build(archive,demo,out):
     if all(s.get('team_only') for s in archive):
         meta.update(team_only=True,source=archive[0]['source'])
     if archive[0].get('history'):
-        meta.update(history=True,excluded_record_seasons=[2005],schema_version=5,source='Yahoo Fantasy · league standings, schedules and brackets · Dec 15, 2026')
+        meta.update(history=True,excluded_record_seasons=[2005],schema_version=6,source='Yahoo Fantasy · league standings, schedules and brackets · Dec 15, 2026')
         meta['coverage']=[dict(season=s['year'],expected_regular=sum(sum(t['record']) for t in s['teams'].values())//2,regular=sum(g[1]=='Regular' for g in s['games']),playoffs=sum(g[1]=='Playoffs' for g in s['games']),consolation=sum(g[1]=='Consolation' for g in s['games'])) for s in archive if s['year']!=2005]
         files_coverage=io.StringIO()
         writer=csv.DictWriter(files_coverage,fieldnames=list(meta['coverage'][0]))

@@ -50,10 +50,17 @@ def parse_bracket(block,phase,entries):
 def regular(year,events,entries):
     # Mirror pairs across team schedules and validate every available complete record.
     unique={}
+    weeks=set()
     for w,a,b,x,z in events:
         if a>b:a,b,x,z=b,a,z,x
         key=(w,year+'-'+str(a),year+'-'+str(b))
-        assert unique.setdefault(key,(x,z))==(x,z),(year,w,a,b)
+        if key not in unique:
+            for team in key[1:]:
+                if team not in entries or not 1<=w<=sum(entries[team]['record']) or (w,team) in weeks:
+                    raise ValueError(f'Invalid or duplicate regular matchup for {team} in week {w}')
+                weeks.add((w,team))
+        if unique.setdefault(key,(x,z))!=(x,z):
+            raise ValueError(f'Conflicting scores in {year}, week {w}, teams {a} and {b}')
     games=[[w,'Regular',a,b,x,z,a if x>z else b if z>x else None] for (w,a,b),(x,z) in unique.items()]
     for k,t in entries.items():
         g=[r for r in games if k in r[2:4]]
