@@ -37,3 +37,7 @@ Stop sharing and back up private/archive.json and private/owners.csv before repl
 ## Tests
 
 Run `python3 -B build.py --demo` and `python3 -B -m unittest`. After rebuilding history run `node test_ui.js`, `node test_snapshot.js` and `node test_history.js` with Node 16.12 or newer. The JS tests execute the embedded application with stub controls.
+
+## Trade captures
+
+Save the Yahoo Transactions page with the Trades filter selected as a complete webpage under `private/history/`. Run `python3 -B import_trades.py YEAR private/history/FILENAME.html`, then `python3 -B history.py`. The importer validates the paired teams and stores player movements; a capture is marked incomplete until reviewed. Captures can contain account details and third-party files: keep the entire private directory private. Yahoo player NFL-team labels are what Yahoo displays now and may not match the historical season.
