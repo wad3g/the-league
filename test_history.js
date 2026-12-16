@@ -191,6 +191,11 @@ assert.equal(high(ratingRows,r=>r.ap).id,id('Mizzou Crou'))
 assert(Math.abs(mean(ratingRows.map(r=>r.skill))-50)<1e-9&&Math.abs(mean(ratingRows.map(r=>r.results))-50)<1e-9)
 location.hash='#ratings';render()
 for(const s of ['Manager ratings','Luckiest seasons','Unluckiest seasons','How the ratings work','Short tenures'])assert($('main').innerHTML.includes(s),s)
+assert($('main').innerHTML.includes('data-rating-sort="11"'))
+assert(ratingTable().includes('aria-sort="descending"'))
+ratingSort={column:7,ascending:true}
+assert(ratingTable().includes('aria-sort="ascending"'))
+ratingSort={column:2,ascending:false}
 assert($('nav').innerHTML.includes('#ratings'))
 location.hash='#team/'+id('Gangsters');render()
 assert($('main').innerHTML.includes('Overall · Skill · Results'))
