@@ -77,6 +77,8 @@ def read_history():
     if (H/'aliases.csv').exists():
         with (H/'aliases.csv').open() as f:
             overrides={(r['season'],r['team']):r['manager'] for r in csv.DictReader(f)}
+    transaction_path=H/'transactions.json'
+    transactions=json.loads(transaction_path.read_text()) if transaction_path.exists() else {}
     archive=[]
     for y,r in sorted(years.items()):
         year=int(y)
@@ -121,7 +123,8 @@ def read_history():
         if source.get('games'):
             games.extend(regular(y,source['games'],entries))
         if year==2026: regular(y,[[g[0],int(g[2].split('-')[1]),int(g[3].split('-')[1]),g[4],g[5]] for g in games if g[1]=='Regular'],entries)
-        archive.append(dict(year=year,name=r['league'],teams=entries,games=games,done=done,history=True))
+        tx=transactions.get(y,{})
+        archive.append(dict(year=year,name=r['league'],teams=entries,games=games,done=done,history=True, transactions=tx))
     archive[0]['titles_only']=[[2003,'Outkast Allstarz','Owner confirmation']]
     from collections import Counter
     counts=Counter(t['id'] for s in archive for t in s['teams'].values())
