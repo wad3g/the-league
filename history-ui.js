@@ -85,7 +85,7 @@ function tradeTeam(teamId){
 function tradeSide(rows,teamId,heading){
  const got=rows.filter(r=>r.receiving_team===teamId);
  return '<div class="tradeSide"><div class="tradeTeam">'+heading+'</div><ul>'+
-  got.map(r=>'<li><span>'+esc(r.player)+'</span><small>'+tradePosition(r.player_label)+'</small></li>').join('')+'</ul></div>'
+  got.map(r=>'<li><span>'+esc(r.player)+'</span><small>'+tradePosition(r.player_label)+'</small></li>').join('')+'</ul>'+impactBadge(rows[0].trade_id,teamId)+'</div>'
 }
 function tradeCard(rows,focus){
  const first=rows[0];
@@ -110,6 +110,7 @@ function tradesBook(jump){
  cards([['Completed trades',done.length,'Across '+tradeYears.length+' imported seasons'],['Vetoed',all.length-done.length,'Shown, not counted'],['Busiest season',(()=>{const b=high(tradeYears.map(y=>({y,n:done.filter(g=>g[0].season===y).length})),r=>r.n);return b?'<a href="#trades/'+b.y+'">'+b.y+'</a>':'—'})(),'Most completed trades']])+
  '<div class="yearJump" role="navigation" aria-label="Jump to season"><span>Jump to</span>'+chips+'</div>'+
  '<p class="tradeNote">Not imported yet: '+yearRanges(missing)+'. A missing season is unavailable, not trade-free. Player NFL team and position labels are what Yahoo shows today and may differ from that season. Each manager’s trade count and history is on their profile.</p>'+
+ tradeImpactSection()+
  tradeYears.slice().reverse().map(y=>{
   const groups=all.filter(g=>g[0].season===y),cv=tradeCoverage.find(c=>c.season===y);
   return '<section class="tradeYear" id="trades-'+y+'">'+tradeYearHead(y,groups,true)+'<p class="tradeNote">'+(!cv?'Not imported':/unverified/.test(cv.coverage)?'Captured from Yahoo · not yet checked for completeness':esc(cv.coverage))+'</p>'+groups.map(g=>tradeCard(g)).join('')+'</section>'
@@ -302,10 +303,10 @@ function historyRecord(id){
  $('main').innerHTML='<div class="line"><a href="#home">← All-time standings</a>'+(roster?'<a href="#compare/'+id+'">Top rivalries ↗</a>':'')+'</div>'+
  '<section class="teamBanner"><div class="eyebrow">'+(roster?'Current team':'Former team')+recentAlias+'</div><h1>'+esc(people[id])+'</h1><div>'+c.nSeasons+' season'+(c.nSeasons===1?'':'s')+' · '+yearRanges(yearsActive)+'</div><div class="titleYears">'+(titles.length?titles.map(t=>t.season===2003?'<span>★ 2003 · title only</span>':'<a href="#season/'+t.season+'">★ '+t.season+'</a>').join(''):'No championships')+'</div></section>'+
  cards([['Regular W–L–T',c.record,c.n?c.pct+' wins':'No eligible games'],['1st / 2nd / 3rd',c.pod.join(' / '),c.podium+' podiums'],['Playoff trips',c.berths+' / '+c.nSeasons,pct(c.berths,c.nSeasons)+' of seasons'],['Points per game',c.n?fmt(c.avg):'—',c.n?eraLabel(c.era)+' league average':'No eligible games'],['Transactions / season',c.txAvg!=null?c.txAvg.toFixed(1):'—',c.txSeasons?'Yahoo moves · '+c.txSeasons+' season'+(c.txSeasons===1?'':'s'):'No move counts']])+
- aliasTimeline(c)+finishChart(c)+'<div class="profile-grid">'+
+ aliasTimeline(c)+finishChart(c)+careerArc(c)+(ratingFor(id)?luckScatter(id):'')+'<div class="profile-grid">'+
  ranks('Playoff history',[['Finals appearances',c.appearances],['Title games played',c.titleGames.n?c.titleGames.record:'—'],['Title-path W–L–T',c.postseason.n?c.postseason.record:'—'],['Best / current playoff run',c.bestRun+' / '+c.currentRun],['Seasons since playoffs',c.berths?c.poGap:'Never qualified'],['Seasons since title',titles.length?c.titleGap:'No title'],['Playoff trips vs. expected',signed(c.tripDelta)],['Titles vs. expected',signed(c.titleDelta)]])+
  ranks('Regular season',[['Best win rate',best(t=>t.rate,t=>t.pct)],['Worst win rate',best(t=>-t.rate,t=>t.pct)],['Best scoring index',best(t=>t.era,t=>eraLabel(t.era))],['Worst scoring index',best(t=>-t.era,t=>eraLabel(t.era))],['PF / PA',c.n?fmt(c.pf)+' / '+fmt(c.pa):'—'],['Margin per game',c.n?signed(c.diff):'—'],['Wins vs. estimate',c.n?signed(c.luck):'—'],['Rating',c.n?signed(c.rating):'—']])+
- ((rt=>rt?ranks('Ratings',[['Overall · Skill · Results',score(rt.overall)+' · '+score(rt.skill)+' · '+score(rt.results)],['Overall rank','#'+(ratingRows.indexOf(rt)+1)+' of '+ratingRows.length],['All-play win %',pct(rt.apWins,rt.games)],['Schedule luck',signed(rt.luck,1)+' wins · '+signed(rt.perSeason,2)+' / season'],['Close games (<5)',rt.close]]):'')(ratingFor(id)))+
+ ((rt=>rt?ranks('Ratings',[['Overall · Skill · Results',score(rt.overall)+' · '+score(rt.skill)+' · '+score(rt.results)],['Overall rank','#'+(ratingRows.indexOf(rt)+1)+' of '+ratingRows.length],['All-play win %',pct(rt.apWins,rt.games)],['Schedule luck',signed(rt.luck,1)+' wins · '+signed(rt.perSeason,2)+' / season'],['Close games (<5)',rt.close],['Boom / bust weeks',boomText(id)]]):'')(ratingFor(id)))+
  ranks('Finishes & activity',[['Average finish',c.avgFinish?.toFixed(1)??'—'],['Toilet Bowl finishes',c.toiletYears.length],['Bottom-four seasons',c.toiletYears.map(y=>seasonLink(y)).join(', ')||'—'],['Last places',c.lastPlaces],['Most moves',c.moveMax?c.moveMax.moves+' · '+seasonLink(c.moveMax.season):'—'],['Transactions per season',c.txAvg?.toFixed(1)??'—'],['Regular games',c.n],['Record seasons',c.eligible.length],['Scoring index',eraLabel(c.era)],['Playoff rate',pct(c.berths,c.nSeasons)]])+'</div>'+
  '<p>Title-path games exclude placement rounds. Finals count first and second places in Yahoo standings. Droughts count seasons played, with completed seasons only for titles. The 2003 title adds no games. 2005 counts for service, playoff trips and finishes only.</p>'+ratingNote+
  '<h2>Team history</h2>'+table('Season|Team that year|Finish|Seed|Overall|Regular|Playoffs|Reg PF|Reg PA|PF / game|Era index|± / game|PF rank|Exp. wins|Luck|Moves',c.rows.slice().reverse().map(r=>[seasonLink(r.season),esc(r.team),c.toiletYears.includes(r.season)?r.finish+' · Toilet Bowl':r.finish??'In progress','#'+r.seed,r.season===2005?'—':r.overall.record,r.record,r.overall.playoffs,fmt(r.pf),fmt(r.pa),fmt(r.avg),...(r.season===2005?Array(5).fill('—'):[eraLabel(r.era),signed(r.diff),'#'+r.pRank,r.expected.toFixed(1),signed(r.luck)]),r.moves??'—']))+
@@ -423,7 +424,7 @@ const ratingsNote='<details><summary>How the ratings work</summary>'+
 const ratingColumns=[
  r=>ratingRows.indexOf(r)+1,r=>people[r.id],r=>r.overall,r=>r.skill,r=>r.results,
  r=>r.ap,r=>r.c.rate,r=>r.luck,r=>r.perSeason,r=>allPlay.get(r.id).cw,
- r=>r.c.postseason.n?(r.c.postseason.w+r.c.postseason.t/2)/r.c.postseason.n:null,r=>r.c.txAvg
+ r=>r.c.postseason.n?(r.c.postseason.w+r.c.postseason.t/2)/r.c.postseason.n:null,r=>boomRate(r.id),r=>bustRate(r.id),r=>r.c.txAvg
 ];
 let ratingSort={column:2,ascending:false};
 function ratingTable(){
@@ -434,7 +435,7 @@ function ratingTable(){
   return (ascending?1:-1)*(typeof x==='string'?x.localeCompare(y):x-y)||ratingRows.indexOf(a)-ratingRows.indexOf(b)
  });
  let i=0;
- return table('#|Manager|Overall|Skill|Results|All-play %|Win %|Schedule luck|Luck / season|Close games (<5)|Title-path W–L–T|Moves / season',rows.map(r=>[ratingRows.indexOf(r)+1,link(r.id),'<strong>'+score(r.overall)+'</strong>',score(r.skill),score(r.results),pct(r.apWins,r.games),r.c.pct,signed(r.luck,1),signed(r.perSeason,2),r.close,r.c.postseason.n?r.c.postseason.record:'—',r.c.txAvg!=null?r.c.txAvg.toFixed(1):'—']))
+ return table('#|Manager|Overall|Skill|Results|All-play %|Win %|Schedule luck|Luck / season|Close games (<5)|Title-path W–L–T|Boom %|Bust %|Moves / season',rows.map(r=>[ratingRows.indexOf(r)+1,link(r.id),'<strong>'+score(r.overall)+'</strong>',score(r.skill),score(r.results),pct(r.apWins,r.games),r.c.pct,signed(r.luck,1),signed(r.perSeason,2),r.close,r.c.postseason.n?r.c.postseason.record:'—',boomRate(r.id)!=null?(100*boomRate(r.id)).toFixed(1)+'%':'—',bustRate(r.id)!=null?(100*bustRate(r.id)).toFixed(1)+'%':'—',r.c.txAvg!=null?r.c.txAvg.toFixed(1):'—']))
   .replace(/<th(?=[ >])([^>]*)>(.*?)<\/th>/g,(_,attrs,label)=>{
    const n=i++,active=n===column;
    return '<th'+attrs+' scope="col"'+(active?' aria-sort="'+(ascending?'ascending':'descending')+'"':'')+'><button data-rating-sort="'+n+'">'+label+' <span aria-hidden="true">'+(active?(ascending?'↑':'↓'):'↕')+'</span></button></th>'
@@ -462,9 +463,116 @@ function ratings(){
  $('main').innerHTML=title('League history','Ratings','Skill, results and luck for managers with '+RATING_MIN_SEASONS+'+ record seasons. All-play and luck use every regular-season week since 2004, except 2005.')+
  '<h2>Manager ratings</h2>'+
  '<div id="ratingTable">'+ratingTable()+'</div>'+
- '<p>Close games are regular-season games decided by under 5 points (W–L–T). Title-path games exclude 3rd- and 5th-place games.</p>'+
+ '<p>Close games are regular-season games decided by under 5 points (W–L–T). Title-path games exclude 3rd- and 5th-place games. Boom and bust weeks score at least 25% above or below that week’s league average.</p>'+luckScatter()+
  '<div class="profile-grid"><div><h2>Luckiest seasons</h2>'+luckTable(seasons.slice(0,10))+'</div><div><h2>Unluckiest seasons</h2>'+luckTable(seasons.slice(-10).reverse())+'</div></div>'+
  (short.length?'<details><summary>Short tenures · fewer than '+RATING_MIN_SEASONS+' record seasons ('+short.length+')</summary><p>'+short.map(c=>{const a=allPlay.get(c.id);return link(c.id)+(a?' · all-play '+pct(a.share,a.n)+', luck '+signed(a.w-a.share,1):' · no scored games')}).join('<br>')+'</p></details>':'')+
  ratingsNote;
  bindRatingSort()
+}
+// Boom/bust rates, luck vs skill scatter, career arcs and trade impact (regular-season weekly scores; 2005 has none).
+// Boom = a week at least 25% above that week's league average; bust = at least 25% below.
+const weekShare=new Map(),boomBust=new Map();
+if(historic){
+ const weeks=new Map();
+ for(const r of results.filter(r=>r.phase==='Regular'&&r.y!==2005)){const k=r.y+'-'+r.w;if(!weeks.has(k))weeks.set(k,[]);weeks.get(k).push(r)}
+ for(const rows of weeks.values()){
+  const avg=mean(rows.map(r=>r.pf));
+  for(const r of rows){
+   weekShare.set(r.t.team_id+'|'+r.w,(rows.filter(o=>o!==r&&r.pf>o.pf).length+rows.filter(o=>o!==r&&r.pf===o.pf).length/2)/(rows.length-1));
+   const b=boomBust.get(r.id)||{n:0,boom:0,bust:0};b.n++;if(r.pf>=1.25*avg)b.boom++;if(r.pf<=0.75*avg)b.bust++;boomBust.set(r.id,b)
+  }
+ }
+}
+const boomRate=id=>{const b=boomBust.get(id);return b?.n?b.boom/b.n:null};
+const bustRate=id=>{const b=boomBust.get(id);return b?.n?b.bust/b.n:null};
+const boomText=id=>{const b=boomBust.get(id);return b?.n?pct(b.boom,b.n)+' / '+pct(b.bust,b.n):'—'};
+const svgText=(x,y,s,attrs='')=>'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" '+attrs+'>'+esc(s)+'</text>';
+function luckScatter(focus){
+ const R=ratingRows;if(R.length<2)return '';
+ const W=640,H=420,L=56,Rm=16,T=16,B=48;
+ const xs=R.map(r=>r.ap),ys=R.map(r=>r.c.rate);
+ const lo=Math.floor(Math.min(...xs,...ys)*50)/50-.01,hi=Math.ceil(Math.max(...xs,...ys)*50)/50+.01;
+ const px=v=>L+(v-lo)/(hi-lo)*(W-L-Rm),py=v=>H-B-(v-lo)/(hi-lo)*(H-T-B);
+ const ticks=[];for(let v=Math.ceil(lo*50)/50;v<=hi+1e-9;v+=.02)ticks.push(v);
+ const grid=ticks.map(v=>'<path d="M'+L+' '+py(v).toFixed(1)+'H'+(W-Rm)+'" stroke="#e3e9e2"/><path d="M'+px(v).toFixed(1)+' '+T+'V'+(H-B)+'" stroke="#e3e9e2"/>'+svgText(L-6,py(v)+4,(v*100).toFixed(0)+'%','text-anchor="end"')+svgText(px(v),H-B+16,(v*100).toFixed(0)+'%','text-anchor="middle"')).join('');
+ // Place labels greedily (biggest luck first) and skip any that would overlap; hover shows every name.
+ const boxes=R.map(r=>({x:px(r.ap)-7,y:py(r.c.rate)-7,w:14,h:14})),labels=new Map();
+ const hit=b=>b.x<L||b.x+b.w>W-Rm||b.y<T-4||b.y+b.h>H-B||boxes.some(o=>b.x<o.x+o.w&&o.x<b.x+b.w&&b.y<o.y+o.h&&o.y<b.y+b.h);
+ for(const r of R.slice().sort((a,b)=>(b.id===focus)-(a.id===focus)||Math.abs(b.luck)-Math.abs(a.luck))){
+  if(focus&&r.id!==focus)continue;
+  const x=px(r.ap),y=py(r.c.rate),w=people[r.id].length*6.6+4;
+  for(const [bx,by,anchor] of [[x+9,y-7,'start'],[x-9-w,y-7,'end'],[x-w/2,y-24,'middle'],[x-w/2,y+9,'middle']]){
+   const b={x:bx,y:by,w,h:15};if(hit(b))continue;boxes.push(b);
+   labels.set(r.id,svgText(anchor==='start'?bx:anchor==='end'?bx+w:bx+w/2,by+11.5,people[r.id],'text-anchor="'+anchor+'"'+(r.id===focus?' font-weight="700"':'')));break
+  }
+ }
+ const dots=R.slice().sort((a,b)=>(a.id===focus)-(b.id===focus)).map(r=>{
+  const on=r.id===focus,lucky=r.luck>=0,x=px(r.ap),y=py(r.c.rate);
+  const fill=focus&&!on?'#c9d3cb':lucky?'#147256':'#b5452f';
+  const label=labels.get(r.id)||'';
+  return '<a href="#team/'+r.id+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(on?8:5.5)+'" fill="'+fill+'"'+(on?' stroke="#0d312f" stroke-width="2"':'')+'><title>'+esc(people[r.id])+' · all-play '+pct(r.apWins,r.games)+' · win '+r.c.pct+' · luck '+signed(r.luck,1)+' wins</title></circle></a>'+label
+ }).join('');
+ return '<section class="panel chartPanel"><div class="line"><h2>Luck vs. skill</h2><small><span style="color:#147256">●</span> more wins than scores earned &nbsp; <span style="color:#b5452f">●</span> fewer</small></div>'+
+  '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Scatter of all-play win percentage against actual win percentage for rated managers. Points above the diagonal won more than their scores earned.">'+grid+
+  '<path d="M'+px(lo)+' '+py(lo)+'L'+px(hi)+' '+py(hi)+'" stroke="#8a9a8f" stroke-dasharray="5 5"/>'+svgText(px(hi)-4,py(hi)+16,'Wins match scoring','text-anchor="end" fill="#6b7d72"')+
+  dots+svgText((L+W-Rm)/2,H-8,'All-play win % (skill)','text-anchor="middle" font-weight="600"')+svgText(14,(T+H-B)/2,'Actual win % (results)','text-anchor="middle" font-weight="600" transform="rotate(-90 14 '+((T+H-B)/2)+')"')+'</svg>'+
+  '<p>Each dot is a manager with '+RATING_MIN_SEASONS+'+ record seasons (hover or tap a dot for its name and numbers). Above the dashed line means more regular-season wins than weekly scores earned; the distance is schedule luck.</p></section>'
+}
+function careerArc(c){
+ const rows=c.rows.filter(t=>t.season!==2005&&t.era!=null);if(rows.length<2)return '';
+ const W=640,H=260,L=48,Rm=16,T=20,B=40,first=rows[0].season,last=rows.at(-1).season;
+ const vals=rows.map(t=>t.era),lo=Math.min(.8,Math.floor(Math.min(...vals)*20)/20),hi=Math.max(1.2,Math.ceil(Math.max(...vals)*20)/20);
+ const px=y=>L+(last===first?0:(y-first)/(last-first))*(W-L-Rm),py=v=>H-B-(v-lo)/(hi-lo)*(H-T-B);
+ const ticks=[];for(let v=lo;v<=hi+1e-9;v+=.1)ticks.push(+v.toFixed(2));
+ const grid=ticks.map(v=>'<path d="M'+L+' '+py(v).toFixed(1)+'H'+(W-Rm)+'" stroke="'+(Math.abs(v-1)<1e-9?'#8a9a8f':'#e3e9e2')+'"'+(Math.abs(v-1)<1e-9?' stroke-dasharray="5 5"':'')+'/>'+svgText(L-6,py(v)+4,v.toFixed(1)+'×','text-anchor="end"')).join('');
+ let path='',prev=null;
+ for(const t of rows){path+=(prev!=null&&t.season===prev+1?'L':'M')+px(t.season).toFixed(1)+' '+py(t.era).toFixed(1);prev=t.season}
+ const dots=rows.map(t=>{const fill=t.finish===1?'#c8961e':t.playoffs?'#147256':'#9aa8a0';return '<a href="#season/'+t.season+'"><circle cx="'+px(t.season).toFixed(1)+'" cy="'+py(t.era).toFixed(1)+'" r="'+(t.finish===1?7:5)+'" fill="'+fill+'"><title>'+t.season+' · '+eraLabel(t.era)+' league average · '+t.record+(t.finish?' · finished #'+t.finish:'')+'</title></circle></a>'}).join('');
+ const labels=rows.filter((t,i)=>i===0||i===rows.length-1||(t.season%5===0&&t.season-first>=2&&last-t.season>=2)).map(t=>svgText(px(t.season),H-B+18,String(t.season),'text-anchor="middle"')).join('');
+ const best=high(rows,t=>t.era),worst=high(rows,t=>-t.era);
+ return '<section class="panel chartPanel"><div class="line"><h2>Career arc · scoring vs. league</h2><small><span style="color:#c8961e">●</span> title &nbsp; <span style="color:#147256">●</span> playoffs &nbsp; <span style="color:#9aa8a0">●</span> missed</small></div>'+
+  '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Scoring index by season for '+esc(people[c.id])+'. Best '+best.season+' at '+eraLabel(best.era)+', lowest '+worst.season+' at '+eraLabel(worst.era)+'.">'+grid+'<path d="'+path+'" fill="none" stroke="#105942" stroke-width="2.5"/>'+dots+labels+'</svg>'+
+  '<p>Points per game divided by that season’s league average; 1.0× is average. Peak: '+seasonLink(best.season)+' ('+eraLabel(best.era)+'). Low: '+seasonLink(worst.season)+' ('+eraLabel(worst.era)+'). 2005 is excluded.</p></section>'
+}
+// Trade impact: all-play % in regular-season weeks before vs. after the trade week, same season.
+// Week 1 starts the Tuesday after Labor Day; the trade's own week is left out; each side needs 2+ weeks.
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function tradeWeek(season,date){
+ const m=MONTHS.indexOf(String(date).slice(0,3)),d=parseInt(String(date).slice(4),10);if(m<0||!d)return null;
+ const labor=new Date(Date.UTC(season,8,1));while(labor.getUTCDay()!==1)labor.setUTCDate(labor.getUTCDate()+1);
+ const when=Date.UTC(m<2?season+1:season,m,d),start=labor.getTime()+864e5;
+ return when<start?0:Math.floor((when-start)/(7*864e5))+1
+}
+const tradeImpact=new Map();
+if(historic)for(const g of tradeGroups.filter(tradeDone)){
+ const y=g[0].season,f=formats[y];if(y===2005||!f)continue;
+ const wk=tradeWeek(y,g[0].date);if(wk==null)continue;
+ const sides={};
+ for(const teamId of new Set(g.flatMap(r=>[r.giving_team,r.receiving_team]))){
+  const share=w=>weekShare.get(teamId+'|'+w);
+  const before=[],after=[];
+  for(let w=1;w<=f.played;w++){const s=share(w);if(s==null)continue;if(w<wk)before.push(s);else if(w>wk)after.push(s)}
+  sides[teamId]=before.length>=2&&after.length>=2?{before:mean(before),after:mean(after),change:mean(after)-mean(before),nb:before.length,na:after.length}:{week:wk,nb:before.length,na:after.length}
+ }
+ tradeImpact.set(g[0].trade_id,{season:y,week:wk,sides})
+}
+const pts=x=>(x>0?'+':'')+(100*x).toFixed(1);
+function impactBadge(tradeId,teamId){
+ const s=tradeImpact.get(tradeId)?.sides[teamId];if(!s)return '';
+ if(s.change==null)return '<p class="impact">Trade impact: not measured ('+(s.nb<2?'too early':'too late')+' in the season)</p>';
+ return '<p class="impact '+(s.change>=0?'up':'down')+'">All-play '+(100*s.before).toFixed(0)+'% → '+(100*s.after).toFixed(0)+'% · '+pts(s.change)+' pts</p>'
+}
+function tradeImpactSection(){
+ const sides=[...tradeImpact.values()].flatMap(t=>Object.entries(t.sides).filter(([,s])=>s.change!=null).map(([teamId,s])=>({teamId,id:teams[teamId].manager_id,season:t.season,week:t.week,...s})));
+ // Two trades by one team in the same week share one before/after window; count it once.
+ const seen=new Set();for(let i=sides.length-1;i>=0;i--){const k=sides[i].teamId+'|'+sides[i].week;if(seen.has(k))sides.splice(i,1);else seen.add(k)}
+ if(!sides.length)return '';
+ const trades=[...tradeImpact.values()].filter(t=>Object.values(t.sides).every(s=>s.change!=null)).length;
+ const row=(s,i)=>[i+1,link(s.id),'<a href="#trades/'+s.season+'">'+s.season+'</a>','Week '+s.week,(100*s.before).toFixed(1)+'%',(100*s.after).toFixed(1)+'%','<strong>'+pts(s.change)+'</strong>'];
+ const sorted=sides.slice().sort((a,b)=>b.change-a.change);
+ const byMgr=ids.map(id=>{const m=sides.filter(s=>s.id===id);return {id,n:m.length,avg:mean(m.map(s=>s.change)),up:m.filter(s=>s.change>0).length}}).filter(m=>m.n).sort((a,b)=>b.avg-a.avg||b.n-a.n);
+ const head='#|Manager|Season|Trade week|All-play before|All-play after|Change (pts)';
+ return '<section class="tradeImpact"><h2>Trade impact</h2><p>For each completed trade, a team’s all-play win % in regular-season weeks before the trade week is compared with the weeks after it, in the same season. '+trades+' trades had at least two weeks on both sides; a team’s trades in the same week are counted once. The change shows how the team scored afterward, not proof the trade caused it: injuries, byes and other moves count too.</p>'+
+  '<h3>Biggest boosts after a trade</h3>'+table(head,sorted.slice(0,10).map(row))+'<h3>Biggest drops after a trade</h3>'+table(head,sorted.slice(-10).reverse().map(row))+
+  '<h3>Managers by average trade impact</h3>'+table('Manager|Trades measured|Improved afterward|Average change (pts)',byMgr.map(m=>[link(m.id),m.n,m.up+' of '+m.n,pts(m.avg)]))+'</section>'
 }

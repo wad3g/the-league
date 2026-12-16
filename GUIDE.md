@@ -63,6 +63,8 @@ The scoring index averages each eligible season's points per game divided by tha
 
 The Ratings page uses regular-season weekly scores. All-play win % compares each score with every other score that week (ties count half). Schedule luck is wins (ties half) minus summed weekly all-play shares; it sums to zero across the league. Skill rescales 60% all-play win %, 20% title-path playoff win % (plus two wins and two losses) and 20% titles above expected, each as a z-score across managers with 5+ record seasons, to 50 + 10 × z. Results rescales the rating above the same way. Overall averages Skill and Results.
 
+Boom weeks score at least 25% above that week's league average and bust weeks at least 25% below it (regular season, 2005 excluded). The luck vs. skill scatter plots all-play win % against actual win %; distance above the diagonal is schedule luck. The career arc plots each season's points per game divided by the league average (1.0× is average). Trade impact compares a team's all-play win % in regular-season weeks before and after the trade week in the same season; week 1 starts the Tuesday after Labor Day, the trade week is left out, each side needs two or more weeks, vetoed trades are skipped, and one team's trades in the same week count once. It shows how a team scored afterward, not that the trade caused it.
+
 ## Imported trades
 
 `trades` contains one row per player moved, with giving and receiving team IDs and completed or vetoed status. `trade_coverage` marks captured years and whether their completeness is verified; missing years do not imply zero trades. Player team and position labels are Yahoo's displayed labels and may reflect later NFL teams. Counts include completed trades only and are limited to captured years.

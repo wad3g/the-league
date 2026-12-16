@@ -43,6 +43,15 @@ body:has(.boardFilters) .wrap{width:100%;max-width:none;padding-inline:clamp(14p
 #ratingTable th button:hover{text-decoration:underline}
 #ratingTable th[aria-sort]{color:#0e5c49;background:#dbead8}
 #ratingTable th button span{opacity:.7}
+body:has(#ratingTable) .wrap{width:100%;max-width:none;padding-inline:clamp(14px,2vw,52px)}
+#ratingTable th button{white-space:normal;padding:10px 12px;line-height:1.25;min-width:78px}
+#ratingTable td{padding-left:12px;padding-right:12px;white-space:nowrap}
+@media(max-width:1240px){#ratingTable th button{padding:8px 5px;min-width:52px}#ratingTable td{padding-left:6px;padding-right:6px;white-space:normal}}
+.chartPanel svg{width:100%;height:auto;max-width:760px;display:block}
+.chartPanel svg text{font-size:12px;fill:#40524f}
+.impact{margin:8px 0 0;font-size:13px;color:#5b6b63}
+.impact.up{color:#147256}
+.impact.down{color:#b5452f}
 .header-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 #board td:first-child,#board th:first-child{position:static;min-width:135px;padding-left:14px}
 #board th:last-child,#board td:last-child{padding-right:14px}
