@@ -106,6 +106,8 @@ CREATE TABLE managers(manager_id TEXT PRIMARY KEY, manager TEXT);
 CREATE TABLE teams(team_id TEXT PRIMARY KEY, season INTEGER REFERENCES seasons,
  manager_id TEXT REFERENCES managers, team TEXT, finish INTEGER, playoffs INTEGER,
  UNIQUE(season,manager_id));
+CREATE TABLE trades(trade_id TEXT, season INTEGER REFERENCES seasons, date TEXT, status TEXT, giving_team TEXT REFERENCES teams, receiving_team TEXT REFERENCES teams, player TEXT, player_label TEXT);
+CREATE TABLE trade_coverage(season INTEGER PRIMARY KEY REFERENCES seasons, coverage TEXT);
 CREATE TABLE standings(team_id TEXT PRIMARY KEY REFERENCES teams, wins INTEGER, losses INTEGER, ties INTEGER, pf REAL, pa REAL, moves INTEGER, alias_status TEXT);
 CREATE VIEW record_standings AS SELECT teams.*,standings.wins,standings.losses,standings.ties,standings.pf,standings.pa,standings.moves FROM teams JOIN standings USING(team_id) WHERE season<>2005;
 CREATE VIEW aliases AS SELECT season,team_id,team,manager_id,manager,alias_status FROM standings JOIN teams USING(team_id) JOIN managers USING(manager_id);
@@ -159,7 +161,10 @@ def compile_data(archive,demo):
     tables={k:[] for k in ['seasons','managers','teams','games']}
     people={}
     warnings=[]
-    if archive[0].get("history"): tables["standings"]=[]
+    if archive[0].get("history"):
+        tables["standings"]=[]
+        tables["trades"]=[]
+        tables["trade_coverage"]=[]
     for s in sorted(archive,key=lambda a:a['year']):
         year=s['year']
         tables['seasons'].append([year,s['name'],int(s['done'])])
@@ -177,6 +182,17 @@ def compile_data(archive,demo):
             tables['teams'].append([tid,year,mid,t['name'],t['rank'],int(t['playoff'])])
             if s.get('history'):
                 tables['standings'].append([tid,*t['record'],t['pf'],t['pa'],t['moves'],t['alias_status']])
+        tx=s.get('transactions',{})
+        if tx:
+            tables['trade_coverage'].append([year,tx['coverage']])
+            for trade in tx.get('trades',[]):
+                sides=trade['sides']
+                if len(sides)!=2: raise ValueError('Expected two trade sides')
+                for i,side in enumerate(sides):
+                    receiving=ids[f"{year}-{side['team']}"]
+                    giving=ids[f"{year}-{sides[1-i]['team']}"]
+                    for player in side['players']:
+                        tables['trades'].append([trade['id'],year,trade['date'],trade['status'],giving,receiving,player['name'],player['label']])
         played=set()
         totals=defaultdict(lambda:[0,0,0])
         for w,phase,a,b,x,y,winner in s['games']:
@@ -223,7 +239,7 @@ def build(archive,demo,out):
     if all(s.get('team_only') for s in archive):
         meta.update(team_only=True,source=archive[0]['source'])
     if archive[0].get('history'):
-        meta.update(history=True,excluded_record_seasons=[2005],schema_version=7,source='Yahoo Fantasy · league standings, schedules and brackets · Dec 15, 2026')
+        meta.update(history=True,excluded_record_seasons=[2005],schema_version=8,source='Yahoo Fantasy · league standings, schedules and brackets · Dec 15, 2026')
         meta['coverage']=[dict(season=s['year'],expected_regular=sum(sum(t['record']) for t in s['teams'].values())//2,regular=sum(g[1]=='Regular' for g in s['games']),playoffs=sum(g[1]=='Playoffs' for g in s['games']),consolation=sum(g[1]=='Consolation' for g in s['games'])) for s in archive if s['year']!=2005]
         files_coverage=io.StringIO()
         writer=csv.DictWriter(files_coverage,fieldnames=list(meta['coverage'][0]))
