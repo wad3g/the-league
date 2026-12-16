@@ -50,6 +50,10 @@ def prepare(dest):
         html = ''.join(line for line in html.splitlines(keepends=True)
                        if not line.strip().startswith("$('json').onclick="))
     html = html.replace('Data &amp; exports','Coverage').replace('Data & exports','Coverage')
+    local_download = '<a id="download-data" href="league-data.zip" download>Download Data</a>'
+    if local_download not in html:
+        raise ValueError('Could not locate the header download link.')
+    html = html.replace(local_download, '<!--PUBLIC_DOWNLOAD-->')
     if any(x in html for x in ['.zip', 'Save full JSON', 'Download agent package', 'manager-review']):
         raise ValueError('Unexpected research download in Pages build')
     for name in SOURCE:
@@ -70,8 +74,8 @@ def prepare(dest):
             writer.writerows(rows)
             z.writestr(name + '.csv', buf.getvalue())
     download = base64.b64encode(bundle.getvalue()).decode('ascii')
-    html = html.replace('<a href="#data">Coverage & rules</a>',
-                        '<a href="#data">Coverage & rules</a> &nbsp; <a href="data:application/zip;base64,' + download + '" download="league-public-data.zip">Download data ZIP ↓</a>')
+    html = html.replace('<!--PUBLIC_DOWNLOAD-->',
+                        '<a href="data:application/zip;base64,' + download + '" download="league-public-data.zip">Download Data</a>')
     if 'download="league-public-data.zip"' not in html:
         raise ValueError('Could not add the public download link.')
     (docs / 'index.html').write_text(html)
