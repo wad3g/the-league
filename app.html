@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The League Record Book</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#102b29;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#0d312f;color:white;border-bottom:5px solid #b8ee78}.wrap{max-width:1180px;margin:auto;padding:24px clamp(16px,4vw,48px)}.line,nav,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.line{justify-content:space-between}.brand,big{font-weight:900;letter-spacing:-1px;font-size:22px}.brand:before{content:"TL";display:inline-block;background:#bded80;color:#103532;border-radius:8px;padding:3px 9px;margin-right:12px;transform:skew(-9deg);font-style:italic}a{color:#086754;font-weight:650;text-decoration:none}a:hover{text-decoration:underline}header a{color:#e2eddc}nav{gap:5px;margin-top:23px}nav a,select,input,button,.pill{font:inherit;font-weight:600;border-radius:8px;padding:9px 14px}nav a.on{background:#c4f188;color:#103532}select,input,button{background:white;border:1px solid #d2dcd4;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover{background:#e1f2dc}.pill,.eyebrow,th,small{font:700 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px}.pill{background:#ffdd93;color:#542d09}.eyebrow,small{color:#587069}h1,h2,h3,p{margin:0}h1{font-size:clamp(37px,6vw,68px);line-height:1.05;letter-spacing:-.055em;margin:8px 0 15px}h2{margin:30px 0 12px;letter-spacing:-.7px}p{color:#526764;margin:6px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin:20px 0}.card,.scroll,details{background:white;border:1px solid #dde2d9;border-radius:14px;overflow:auto}.card,details{padding:20px}.card strong{display:block;font-size:30px;letter-spacing:-1px;margin:6px 0}.card:first-child{background:#164c40;color:white}.card:first-child :is(a,small){color:#cdf59f}.scroll{margin-top:12px}table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{text-align:right;padding:13px 16px;border-bottom:1px solid #e8ebe4}th{color:#536963;background:#ecf0e8}td:first-child,th:first-child{text-align:left}tbody tr:hover{background:#f3f9ef}tr:last-child td{border:0}td small{display:block;letter-spacing:0;text-transform:none}.winner{color:#956010;font-weight:800}.filters{margin:15px 0}footer{margin-top:32px;border-top:1px solid #ced8d1;padding-top:16px}summary{cursor:pointer;font-weight:700}details{margin-top:15px}.win,.loss,.tie{display:inline-block;padding:2px 9px;font-weight:bold;border-radius:5px;background:#d8f2ce;color:#18502e}.loss{background:#fbe1d9;color:#a63523}.tie{background:#eee;color:#555}.score{font:700 23px ui-monospace,monospace;letter-spacing:-1px}.bar{height:5px;border-radius:8px;background:#e7ebdd;margin-top:5px}.bar i{height:100%;display:block;background:#439169;border-radius:8px}@media(max-width:620px){nav a{padding:7px;font-size:13px}.grid{grid-template-columns:1fr 1fr;gap:8px}.card{padding:13px}.card strong{font-size:23px}.card a{overflow-wrap:anywhere}td,th{padding:11px}.wrap{padding-top:18px}.filters>*{flex:1;min-width:125px}body{font-size:14px}}
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#102b29;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#0d312f;color:white;border-bottom:5px solid #b8ee78}.wrap{max-width:1480px;margin:auto;padding:24px clamp(16px,4vw,48px)}.line,nav,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.line{justify-content:space-between}.brand,big{font-weight:900;letter-spacing:-1px;font-size:22px}.brand:before{content:"TL";display:inline-block;background:#bded80;color:#103532;border-radius:8px;padding:3px 9px;margin-right:12px;transform:skew(-9deg);font-style:italic}a{color:#086754;font-weight:650;text-decoration:none}a:hover{text-decoration:underline}header a{color:#e2eddc}nav{gap:5px;margin-top:23px}nav a,select,input,button,.pill{font:inherit;font-weight:600;border-radius:8px;padding:9px 14px}nav a.on{background:#c4f188;color:#103532}select,input,button{background:white;border:1px solid #d2dcd4;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover{background:#e1f2dc}.pill,.eyebrow,th,small{font:700 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px}.pill{background:#ffdd93;color:#542d09}.eyebrow,small{color:#587069}h1,h2,h3,p{margin:0}h1{font-size:clamp(37px,6vw,68px);line-height:1.05;letter-spacing:-.055em;margin:8px 0 15px}h2{margin:30px 0 12px;letter-spacing:-.7px}p{color:#526764;margin:6px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin:20px 0}.card,.scroll,details{background:white;border:1px solid #dde2d9;border-radius:14px;overflow:auto}.card,details{padding:20px}.card strong{display:block;font-size:30px;letter-spacing:-1px;margin:6px 0}.card:first-child{background:#164c40;color:white}.card:first-child :is(a,small){color:#cdf59f}.scroll{margin-top:12px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td{white-space:nowrap}td:first-child,td.wide{white-space:normal;overflow-wrap:break-word}th.wide,td.wide,th.txt,td.txt{text-align:left}th{white-space:normal}th,td{text-align:right;padding:13px 16px;border-bottom:1px solid #e8ebe4}th{color:#536963;background:#ecf0e8}td:first-child,th:first-child{text-align:left}tbody tr:hover{background:#f3f9ef}tr:last-child td{border:0}td small{display:block;letter-spacing:0;text-transform:none}.winner{color:#956010;font-weight:800}.filters{margin:15px 0}footer{margin-top:32px;border-top:1px solid #ced8d1;padding-top:16px}summary{cursor:pointer;font-weight:700}details{margin-top:15px}.win,.loss,.tie{display:inline-block;padding:2px 9px;font-weight:bold;border-radius:5px;background:#d8f2ce;color:#18502e}.loss{background:#fbe1d9;color:#a63523}.tie{background:#eee;color:#555}.score{font:700 23px ui-monospace,monospace;letter-spacing:-1px}.bar{height:5px;border-radius:8px;background:#e7ebdd;margin-top:5px}.bar i{height:100%;display:block;background:#439169;border-radius:8px}@media(max-width:620px){nav a{padding:7px;font-size:13px}.grid{grid-template-columns:1fr 1fr;gap:8px}.card{padding:13px}.card strong{font-size:23px}.card a{overflow-wrap:anywhere}td,th{padding:11px}.wrap{padding-top:18px}.filters>*{flex:1;min-width:125px}body{font-size:14px}}
 
 .panels{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:20px}
 .panel{background:#fff;border:1px solid #dde2d9;border-radius:14px;padding:22px;min-width:0}
@@ -74,6 +74,46 @@ html{scroll-padding-top:76px}
  #board .compact tbody tr td.col-w{white-space:nowrap}
  #board .compact td:not(:first-child):before{font:600 clamp(9px,2.35vw,11px)/1.65 ui-monospace,monospace}
 }
+
+.crumbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:#587069;margin-bottom:4px}.crumbs [aria-current]{color:#102b29;font-weight:650}
+.yearJump{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 8px;padding:12px;background:#fff;border:1px solid #dde2d9;border-radius:14px}
+.yearJump>span{font:700 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px;color:#587069;margin-right:6px}
+.yearJump a{display:inline-flex;align-items:baseline;gap:6px;min-height:40px;padding:8px 12px;border-radius:9px;border:1px solid #d2dcd4;color:#102b29;text-decoration:none;box-sizing:border-box}
+.yearJump a:hover{background:#e1f2dc}.yearJump a.on{background:#0d312f;border-color:#0d312f;color:#fff}.yearJump a.on small{color:#cdf59f}
+.yearJump small{font:600 12px/1 ui-monospace,monospace;letter-spacing:0;color:#587069}
+.tradeNote{font-size:14px;margin:6px 0 14px}
+.tradeYear{scroll-margin-top:140px;margin-top:28px}
+.tradeYearHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid #0d312f;padding-bottom:6px}.tradeYearHead h2{margin:0}.tradeYearHead span{color:#587069;font-size:14px}.tradeYearHead a{margin-left:auto;font-size:14px}
+.trade{background:#fff;border:1px solid #dde2d9;border-radius:14px;margin:12px 0;overflow:hidden}
+.trade header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 16px;background:#ecf0e8;font:700 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.8px;color:#536963}
+.tradeVeto{color:#a63523}
+.tradeSides{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}
+.tradeSide{padding:14px 16px;min-width:0}
+.tradeSwap{align-self:center;text-align:center;font-size:20px;color:#86a08f}
+.tradeTeam{font-weight:700;overflow-wrap:anywhere;line-height:1.35}
+.tradeTeam small{display:block;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-transform:none;letter-spacing:0;color:#587069}
+.tradeLabel{display:block;font:700 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px;color:#587069;margin-top:2px}
+.tradeTeam .tradeLabel:first-child{margin:0 0 2px}
+.tradeSide ul{list-style:none;margin:10px 0 0;padding:0}
+.tradeSide li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-top:1px solid #eef1ec}
+.tradeSide li span{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.tradeSide li small{flex:none;font:600 12px/1.4 ui-monospace,monospace;letter-spacing:0;text-transform:none;color:#587069}
+.trade.vetoed{background:#fbfaf6}.trade.vetoed li span{text-decoration:line-through;color:#6a7b77}
+.tradeProfile{margin-top:28px}.tradeProfile .panel{margin-bottom:6px}
+@media(max-width:620px){.tradeSides{grid-template-columns:1fr}.tradeSwap{transform:rotate(90deg);padding:2px 0;line-height:1}.tradeSide{padding:12px 14px}.yearJump a{padding:8px 10px}}
+
+table.stack,table.stack tbody,table.stack tr,table.stack td{display:block}
+table.stack thead{display:none}
+table.stack tbody tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100px,100%),1fr));gap:8px 14px;padding:12px 14px;border-bottom:1px solid #e8ebe4}
+table.stack tbody tr:last-child{border-bottom:0}
+table.stack td{position:static;padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:none;background:none}
+table.stack td:first-child,table.stack td.wide{grid-column:1/-1}
+table.stack td:first-child{font-weight:650;font-size:1.05em}
+table.stack.ranked td:first-child:before{content:'#'}
+table.stack td:not(:first-child):before{content:attr(data-label);display:block;font:600 10px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.4px;color:#587069}table.stack td{line-height:1.35}
+table.stack td:empty{display:none}
+#main>p{max-width:90ch}
+table.dense{font-size:14px}table.dense th,table.dense td{padding:10px 7px}table.dense th:first-child,table.dense td:first-child{padding-left:14px}table.dense th:last-child,table.dense td:last-child{padding-right:14px}
 </style>
 <header><div class="wrap"><div class="line"><a class="brand" href="#">The League</a><span id="badge"></span><a href="#data">Data &amp; exports ↗</a></div></div></header>
 <div class="navBar"><nav class="wrap" id="nav" aria-label="League pages"></nav></div>
@@ -89,7 +129,8 @@ const results=games.flatMap(g=>[0,1].map(side=>{
  const t=teams[side?g.team_b:g.team_a],o=teams[side?g.team_a:g.team_b];
  return {id:t.manager_id,opp:o.manager_id,t,o,y:g.season,w:g.week,phase:g.phase,pf:side?g.score_b:g.score_a,pa:side?g.score_a:g.score_b,r:!g.winner?'T':g.winner===t.team_id?'W':'L'}
 }));
-const table=(labels,rows)=>'<div class="scroll"><table><thead><tr>'+labels.split('|').map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(rows.length?'':'<p style="padding:14px">No completed games or entries for this selection.</p>')+'</div>';
+const plainText=v=>String(v??'').replace(/<[^>]*>/g,'').replace(/&[#a-z0-9]+;/gi,'x');
+const table=(labels,rows)=>{const ls=labels.split('|'),wide=ls.map((_,i)=>rows.some(r=>plainText(r[i]).length>16)),words=ls.map((_,i)=>{const vs=rows.map(r=>plainText(r[i]).trim()).filter(v=>v&&v!=='—');return vs.length>0&&vs.filter(v=>/[A-Za-z]{3}/.test(v)).length*2>=vs.length}),cls=i=>wide[i]?' class="wide"':words[i]?' class="txt"':'';return '<div class="scroll"><table class="'+(ls[0]==='#'?'ranked ':'')+(ls.length>=10?'dense':'')+'"><thead><tr>'+ls.map((l,i)=>'<th'+cls(i)+'>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>'<td data-label="'+String(ls[i]||'').replaceAll('"','&quot;')+'"'+cls(i)+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(rows.length?'':'<p style="padding:14px">No completed games or entries for this selection.</p>')+'</div>'};
 const title=(k,h,p)=>'<div class="eyebrow">'+esc(k)+'</div><h1>'+esc(h)+'</h1><p>'+esc(p)+'</p>';
 const cards=arr=>'<div class="grid">'+arr.map(([k,v,n])=>'<div class="card"><small>'+k+'</small><strong>'+v+'</strong>'+n+'</div>').join('')+'</div>';
 const opts=(arr,val)=>arr.map(([k,l])=>'<option value="'+esc(k)+'" '+(String(k)===String(val)?'selected':'')+'>'+esc(l)+'</option>').join('');
@@ -223,6 +264,12 @@ function officialRecords(){
  '<p>Game filters apply only to single games. Season win totals include the championship bracket. Career W–L–T and scoring use regular standings. 2003 contributes a title only. 2005 counts for seasons, playoff trips and finishes, with no games or points in all-time records.</p>'
 }
 function records(){
+ if(historic){
+  $('main').innerHTML=title('League history','Record book','Top 10 results across eligible seasons.')+topGameRecords()+'<div id="marks"></div>';
+  $('marks').innerHTML=seasonBook()+officialRecords();
+  for(let i=0;i<6;i++){$('recordFilter'+i).onchange=()=>updateTopGameRecords(i);updateTopGameRecords(i)}
+  return
+ }
  $('main').innerHTML=title('League history','Record book','Choose a game type. 2005 is excluded from game and scoring records.')+phaseSelect('All games')+'<div id="marks"></div>';
  function update(){
  const g=filterPhase(results,$('phase').value),all=g.filter((_,i)=>i%2===0),wins=g.filter(r=>r.r==='W'),cs=ids.map(id=>career(id,g,db.teams)).filter(c=>c.n);
@@ -277,13 +324,15 @@ function render(){
  if(historic){boardObserver?.disconnect();boardCleanup?.();boardCleanup=null}
  let [view,a,b]=location.hash.slice(1).split('/');if(!view||view==='dashboard')view='home';
  $('badge').innerHTML=db.meta.sample?'<span class="pill">Sample data · Fictional</span>':db.meta.warnings.length?'<a class="pill" href="#data">Check coverage</a>':'H2H FOOTBALL';
- $('nav').innerHTML=[...(historic?[['home','All-time'],['champs','Champions'],['trends','Trends']]:[['home',teamOnly?'Standings':'All-time']]),['records','Record book'],['compare','Rivalries'],['season',teamOnly?'Scores':'Seasons']].map(([k,v])=>'<a href="#'+k+'" class="'+((view||'home')===k?'on':'')+'">'+v+'</a>').join('');
+ $('nav').innerHTML=[...(historic?[['home','All-time'],['champs','Champions'],['trends','Trends'],['trades','Trades']]:[['home',teamOnly?'Standings':'All-time']]),['records','Record book'],...(historic?[['ratings','Ratings']]:[]),['compare','Rivalries'],['season',teamOnly?'Scores':'Seasons']].map(([k,v])=>'<a href="#'+k+'" class="'+((view||'home')===k?'on':'')+'">'+v+'</a>').join('');
  if(view==='home')home();
  else if(['manager','team'].includes(view)&&ids.includes(a))manager(a);
  else if(view==='compare')compare(a,b);
  else if(view==='season')season(years.includes(+a)?+a:years[0]);
  else if(view==='champs'&&historic)champs();
  else if(view==='trends'&&historic)trends();
+ else if(view==='trades'&&historic)tradesBook(a);
+ else if(view==='ratings'&&historic)ratings();
  else if(view==='records')records();
  else if(view==='data')data();
  else home();
@@ -291,5 +340,9 @@ function render(){
  $('main').insertAdjacentHTML('beforeend','<footer><small>The League · H2H archive</small> &nbsp; <a href="#home">'+(teamOnly?'Standings':'All managers')+'</a> &nbsp; <a href="#data">Coverage & rules</a>'+ (db.meta.sample?'':' &nbsp; <a href="https://fantasysports.yahoo.com/" rel="noreferrer">Fantasy data provided by Yahoo Fantasy</a>')+'</footer>');
  window.scrollTo(0,0)
 }
+// Tables that can't fit their box become stacked, labeled rows instead of scrolling sideways.
+function fitTables(){for(const box of document.querySelectorAll('#main .scroll')){const t=box.querySelector(':scope>table');if(!t)continue;t.classList.remove('stack');if(t.offsetWidth>box.clientWidth+1)t.classList.add('stack')}}
+let fitQueued=false;const queueFit=()=>{if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fitTables()})};
+if(typeof MutationObserver==='function'&&document.querySelectorAll){new MutationObserver(queueFit).observe($('main'),{childList:true,subtree:true});window.addEventListener('resize',queueFit);document.addEventListener('toggle',queueFit,true);document.fonts?.ready.then(queueFit);window.addEventListener('load',queueFit)}
 window.onhashchange=render;render()
 </script></html>
