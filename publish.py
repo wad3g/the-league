@@ -1,10 +1,14 @@
 """Prepare a reviewed GitHub Pages build or push it from a clean clone."""
 import argparse
+import base64
+import csv
+import io
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import zipfile
 
 ROOT = Path(__file__).resolve().parent
 REPO = 'https://github.com/wad3g/the-league.git'
@@ -53,8 +57,24 @@ def prepare(dest):
         (dest / name).chmod(0o755 if name.endswith('.command') else 0o644)
     docs = dest / 'docs'
     docs.mkdir()
-    (docs / 'index.html').write_text(html)
     (docs / '.nojekyll').touch()
+    bundle = io.BytesIO()
+    with zipfile.ZipFile(bundle, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('league.json', json.dumps(archive, ensure_ascii=False, indent=2))
+        for name, rows in archive.items():
+            if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
+                continue
+            buf = io.StringIO(newline='')
+            writer = csv.DictWriter(buf, fieldnames=list(rows[0]), extrasaction='raise')
+            writer.writeheader()
+            writer.writerows(rows)
+            z.writestr(name + '.csv', buf.getvalue())
+    download = base64.b64encode(bundle.getvalue()).decode('ascii')
+    html = html.replace('<a href="#data">Coverage & rules</a>',
+                        '<a href="#data">Coverage & rules</a> &nbsp; <a href="data:application/zip;base64,' + download + '" download="league-public-data.zip">Download data ZIP ↓</a>')
+    if 'download="league-public-data.zip"' not in html:
+        raise ValueError('Could not add the public download link.')
+    (docs / 'index.html').write_text(html)
     print('Validated dashboard-only GitHub Pages build.')
 
 
@@ -104,7 +124,7 @@ def push():
             subprocess.run(['git', 'clone', '--single-branch', '--branch', 'gh-pages',
                             REPO, str(pages)], check=True)
         checkout = pages
-        assets = ['.nojekyll', 'index.html']
+        assets = ['.nojekyll', *SITE]
         if any(p.is_symlink() or p.name not in assets + ['.git'] for p in pages.iterdir()):
             raise ValueError('Unexpected files in gh-pages. Review before deploying.')
         for name in assets:
