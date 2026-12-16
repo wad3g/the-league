@@ -435,7 +435,7 @@ function ratingTable(){
  });
  let i=0;
  return table('#|Manager|Overall|Skill|Results|All-play %|Win %|Schedule luck|Luck / season|Close games (<5)|Title-path W–L–T|Moves / season',rows.map(r=>[ratingRows.indexOf(r)+1,link(r.id),'<strong>'+score(r.overall)+'</strong>',score(r.skill),score(r.results),pct(r.apWins,r.games),r.c.pct,signed(r.luck,1),signed(r.perSeason,2),r.close,r.c.postseason.n?r.c.postseason.record:'—',r.c.txAvg!=null?r.c.txAvg.toFixed(1):'—']))
-  .replace(/<th([^>]*)>(.*?)<\/th>/g,(_,attrs,label)=>{
+  .replace(/<th(?=[ >])([^>]*)>(.*?)<\/th>/g,(_,attrs,label)=>{
    const n=i++,active=n===column;
    return '<th'+attrs+' scope="col"'+(active?' aria-sort="'+(ascending?'ascending':'descending')+'"':'')+'><button data-rating-sort="'+n+'">'+label+' <span aria-hidden="true">'+(active?(ascending?'↑':'↓'):'↕')+'</span></button></th>'
   })
