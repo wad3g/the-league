@@ -573,6 +573,5 @@ function tradeImpactSection(){
  const byMgr=ids.map(id=>{const m=sides.filter(s=>s.id===id);return {id,n:m.length,avg:mean(m.map(s=>s.change)),up:m.filter(s=>s.change>0).length}}).filter(m=>m.n).sort((a,b)=>b.avg-a.avg||b.n-a.n);
  const head='#|Manager|Season|Trade week|All-play before|All-play after|Change (pts)';
  return '<section class="tradeImpact"><h2>Trade impact</h2><p>For each completed trade, a team’s all-play win % in regular-season weeks before the trade week is compared with the weeks after it, in the same season. '+trades+' trades had at least two weeks on both sides; a team’s trades in the same week are counted once. The change shows how the team scored afterward, not proof the trade caused it: injuries, byes and other moves count too.</p>'+
-  '<h3>Biggest boosts after a trade</h3>'+table(head,sorted.slice(0,10).map(row))+'<h3>Biggest drops after a trade</h3>'+table(head,sorted.slice(-10).reverse().map(row))+
-  '<h3>Managers by average trade impact</h3>'+table('Manager|Trades measured|Improved afterward|Average change (pts)',byMgr.map(m=>[link(m.id),m.n,m.up+' of '+m.n,pts(m.avg)]))+'</section>'
+    '<h3>Managers by average trade impact</h3>'+table('Manager|Trades measured|Improved afterward|Average change (pts)',byMgr.map(m=>[link(m.id),m.n,m.up+' of '+m.n,pts(m.avg)]))+'</section>'
 }
