@@ -1,6 +1,6 @@
 # The League • Historical H2H export
 
-The historical package uses schema version 7. Check manifest.json for the snapshot date, sample flag, source, row counts, coverage, warnings and SHA-256 hashes. A sample package uses fictional data and lacks historical standings.
+The historical package uses schema version 8. Check manifest.json for the snapshot date, sample flag, source, row counts, coverage, warnings and SHA-256 hashes. A sample package uses fictional data and lacks historical standings.
 
 ## How to count
 
@@ -60,3 +60,9 @@ The export contains league display names and historical team names. Keep it with
 Team profiles group exact historical team names by manager ID and list the seasons for each spelling. Alias evidence stays in the private export. The dashboard sorts seeds by regular win rate and points for. Championship games pair first and second, placement games pair third and fourth or fifth and sixth. Only elimination games and finals count on the title path. Playoff runs require consecutive years. Droughts count seasons played, excluding open seasons for title droughts.
 
 The scoring index averages each eligible season's points per game divided by that year's league average. A value of 1.000 means league average. Expected wins use games / (1 + (PA / PF)^2.37). Regular wins plus half of ties less this estimate give the displayed luck statistic. League parity uses the population standard deviation of win rates. The rating weights excess titles at 40%, excess playoff trips at 30% and win rate above 0.500 at 30%. Expected titles sum 1 / teams and expected trips sum spots / teams over years played. Missing move counts stay blank.
+
+The Ratings page uses regular-season weekly scores. All-play win % compares each score with every other score that week (ties count half). Schedule luck is wins (ties half) minus summed weekly all-play shares; it sums to zero across the league. Skill rescales 60% all-play win %, 20% title-path playoff win % (plus two wins and two losses) and 20% titles above expected, each as a z-score across managers with 5+ record seasons, to 50 + 10 × z. Results rescales the rating above the same way. Overall averages Skill and Results.
+
+## Imported trades
+
+`trades` contains one row per player moved, with giving and receiving team IDs and completed or vetoed status. `trade_coverage` marks captured years and whether their completeness is verified; missing years do not imply zero trades. Player team and position labels are Yahoo's displayed labels and may reflect later NFL teams. Counts include completed trades only and are limited to captured years.
