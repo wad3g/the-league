@@ -192,6 +192,9 @@ assert(Math.abs(mean(ratingRows.map(r=>r.skill))-50)<1e-9&&Math.abs(mean(ratingR
 location.hash='#ratings';render()
 for(const s of ['Manager ratings','Luckiest seasons','Unluckiest seasons','How the ratings work','Short tenures'])assert($('main').innerHTML.includes(s),s)
 assert($('main').innerHTML.includes('data-rating-sort="11"'))
+assert(/<thead><tr><th[^>]*><button data-rating-sort="0">/.test(ratingTable()),'rating buttons must be inside header cells')
+assert.equal((ratingTable().match(/data-rating-sort=/g)||[]).length,12)
+assert(!/<button[^>]*><thead/.test(ratingTable()),'no button around table head')
 assert(ratingTable().includes('aria-sort="descending"'))
 ratingSort={column:7,ascending:true}
 assert(ratingTable().includes('aria-sort="ascending"'))
