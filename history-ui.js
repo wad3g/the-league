@@ -420,6 +420,38 @@ const ratingsNote='<details><summary>How the ratings work</summary>'+
  '<p><strong>Skill</strong> = 60% all-play win % + 20% title-path playoff win % + 20% titles above expected. Each part is a z-score across managers with '+RATING_MIN_SEASONS+'+ record seasons, and the total is rescaled so 50 is average and 10 points is one standard deviation. Title-path win % skips 3rd- and 5th-place games and adds two wins and two losses to every manager so small samples do not swing it.</p>'+
  '<p><strong>Results</strong> rescales the existing all-time rating (40% titles above expected, 30% playoff trips above expected, 30% win rate above .500) to the same scale. <strong>Overall</strong> is the average of Skill and Results.</p>'+
  '<p>Moves per season are shown for context but are not scored: they mix waiver adds, drops and trades. 2005 has no game scores and is excluded. '+(!formats[years[0]]?.done?years[0]+' is in progress and its games count.':'')+'</p></details>';
+const ratingColumns=[
+ r=>ratingRows.indexOf(r)+1,r=>people[r.id],r=>r.overall,r=>r.skill,r=>r.results,
+ r=>r.ap,r=>r.c.rate,r=>r.luck,r=>r.perSeason,r=>allPlay.get(r.id).cw,
+ r=>r.c.postseason.n?(r.c.postseason.w+r.c.postseason.t/2)/r.c.postseason.n:null,r=>r.c.txAvg
+];
+let ratingSort={column:2,ascending:false};
+function ratingTable(){
+ const {column,ascending}=ratingSort;
+ const rows=ratingRows.slice().sort((a,b)=>{
+  const x=ratingColumns[column](a),y=ratingColumns[column](b);
+  if(x==null||y==null)return x==null&&y==null?0:x==null?1:-1;
+  return (ascending?1:-1)*(typeof x==='string'?x.localeCompare(y):x-y)||ratingRows.indexOf(a)-ratingRows.indexOf(b)
+ });
+ let i=0;
+ return table('#|Manager|Overall|Skill|Results|All-play %|Win %|Schedule luck|Luck / season|Close games (<5)|Title-path W–L–T|Moves / season',rows.map(r=>[ratingRows.indexOf(r)+1,link(r.id),'<strong>'+score(r.overall)+'</strong>',score(r.skill),score(r.results),pct(r.apWins,r.games),r.c.pct,signed(r.luck,1),signed(r.perSeason,2),r.close,r.c.postseason.n?r.c.postseason.record:'—',r.c.txAvg!=null?r.c.txAvg.toFixed(1):'—']))
+  .replace(/<th([^>]*)>(.*?)<\/th>/g,(_,attrs,label)=>{
+   const n=i++,active=n===column;
+   return '<th'+attrs+' scope="col"'+(active?' aria-sort="'+(ascending?'ascending':'descending')+'"':'')+'><button data-rating-sort="'+n+'">'+label+' <span aria-hidden="true">'+(active?(ascending?'↑':'↓'):'↕')+'</span></button></th>'
+  })
+}
+function bindRatingSort(){
+ const target=$('ratingTable');
+ if(!target)return;
+ target.onclick=e=>{
+  const button=e.target.closest('[data-rating-sort]');if(!button)return;
+  const column=Number(button.dataset.ratingSort);
+  if(!ratingColumns[column])return;
+  ratingSort={column,ascending:ratingSort.column===column?!ratingSort.ascending:column===0||column===1};
+  target.innerHTML=ratingTable();
+  target.querySelector('[data-rating-sort="'+column+'"]')?.focus({preventScroll:true})
+ }
+}
 function ratings(){
  const R=ratingRows;
  if(!R.length){$('main').innerHTML=title('League history','Ratings','Not enough seasons to rate.');return}
@@ -429,9 +461,10 @@ function ratings(){
  const luckTable=rows=>table('#|Manager|Season|Regular record|All-play wins|Schedule luck',rows.map((s,i)=>[i+1,link(s.id),seasonLink(s.y),seasonRecord(s),s.share.toFixed(1),signed(s.luck,1)]));
  $('main').innerHTML=title('League history','Ratings','Skill, results and luck for managers with '+RATING_MIN_SEASONS+'+ record seasons. All-play and luck use every regular-season week since 2004, except 2005.')+
  '<h2>Manager ratings</h2>'+
- table('#|Manager|Overall|Skill|Results|All-play %|Win %|Schedule luck|Luck / season|Close games (<5)|Title-path W–L–T|Moves / season',R.map((r,i)=>[i+1,link(r.id),'<strong>'+score(r.overall)+'</strong>',score(r.skill),score(r.results),pct(r.apWins,r.games),r.c.pct,signed(r.luck,1),signed(r.perSeason,2),r.close,r.c.postseason.n?r.c.postseason.record:'—',r.c.txAvg!=null?r.c.txAvg.toFixed(1):'—']))+
+ '<div id="ratingTable">'+ratingTable()+'</div>'+
  '<p>Close games are regular-season games decided by under 5 points (W–L–T). Title-path games exclude 3rd- and 5th-place games.</p>'+
  '<div class="profile-grid"><div><h2>Luckiest seasons</h2>'+luckTable(seasons.slice(0,10))+'</div><div><h2>Unluckiest seasons</h2>'+luckTable(seasons.slice(-10).reverse())+'</div></div>'+
  (short.length?'<details><summary>Short tenures · fewer than '+RATING_MIN_SEASONS+' record seasons ('+short.length+')</summary><p>'+short.map(c=>{const a=allPlay.get(c.id);return link(c.id)+(a?' · all-play '+pct(a.share,a.n)+', luck '+signed(a.w-a.share,1):' · no scored games')}).join('<br>')+'</p></details>':'')+
- ratingsNote
+ ratingsNote;
+ bindRatingSort()
 }
